@@ -1,7 +1,10 @@
+import type { LucideIcon } from "lucide-react";
+
 interface SegmentedProps<T extends string> {
   /** The radio group's form name, unique on the page. */
   name: string;
-  options: { value: T; label: string }[];
+  /** With an icon, the chip shows only that; the label stays as its name and tooltip. */
+  options: { value: T; label: string; icon?: LucideIcon }[];
   value: T;
   onChange: (value: T) => void;
 }
@@ -17,6 +20,7 @@ export default function Segmented<T extends string>({ name, options, value, onCh
       {options.map((o) => (
         <label
           key={o.value}
+          title={o.icon && o.label}
           className={[
             "cursor-pointer rounded-control px-3.5 py-2 text-meta font-semibold",
             "transition-colors duration-fast ease-paper",
@@ -32,7 +36,14 @@ export default function Segmented<T extends string>({ name, options, value, onCh
             onChange={() => onChange(o.value)}
             className="sr-only"
           />
-          {o.label}
+          {o.icon ? (
+            <>
+              <o.icon size={18} strokeWidth={2} aria-hidden="true" />
+              <span className="sr-only">{o.label}</span>
+            </>
+          ) : (
+            o.label
+          )}
         </label>
       ))}
     </div>

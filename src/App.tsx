@@ -1,5 +1,6 @@
 import { useState, useEffect, useId, useRef } from "react";
-import { CircleCheck, Plus, Trash2, Undo2 } from "lucide-react";
+import { CircleCheck, LayoutGrid, Plus, Table2, Trash2, Undo2 } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import type { Category, Config, Expense, ExpenseDraft, Payday, SplitLayout } from "./types";
 import { peso, share, uid } from "./lib/format";
 import { storage } from "./lib/storage";
@@ -34,9 +35,9 @@ const CONFIG_KEY = "salary-manager:config";
 
 type View = Tab | "templates" | "settings";
 
-const LAYOUTS: { value: SplitLayout; label: string }[] = [
-  { value: "cards", label: "Cards" },
-  { value: "table", label: "Table" },
+const LAYOUTS: { value: SplitLayout; label: string; icon: LucideIcon }[] = [
+  { value: "cards", label: "Cards", icon: LayoutGrid },
+  { value: "table", label: "Table", icon: Table2 },
 ];
 
 export default function App() {

@@ -1,12 +1,12 @@
 import { useState } from "react";
 import type { CSSProperties } from "react";
-import { Plus } from "lucide-react";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 import { pct } from "../lib/format";
 import { TEMPLATES, Template } from "../lib/templates";
 import Button from "./Button";
 import CategoryMark from "./CategoryMark";
-import CategoryMenu from "./CategoryMenu";
 import ConfirmDialog from "./ConfirmDialog";
+import IconButton from "./IconButton";
 import SplitBuilder from "./SplitBuilder";
 import SubScreen from "./SubScreen";
 
@@ -104,9 +104,7 @@ export default function TemplateGallery({
             <article
               key={t.id}
               className={[
-                "relative flex flex-col rounded-slab border bg-card p-6",
-                // Lifts the card whose menu is open over the marks in the next one.
-                "has-[[aria-haspopup=menu][aria-expanded=true]]:z-10",
+                "flex flex-col rounded-slab border bg-card p-6",
                 "transition-[transform,border-color] duration-mid ease-paper",
                 // The split you are on is ringed rather than raised;
                 // outline draws outside the box, so nothing shifts.
@@ -140,12 +138,15 @@ export default function TemplateGallery({
                   {t.name}
                 </h2>
                 {isSaved && (
-                  <CategoryMenu
-                    name={t.name}
-                    onEdit={() => setBuilding(t)}
-                    onDelete={() => setDeleting(t)}
-                    tone="card"
-                  />
+                  // gap-5 cancels the buttons' pull-back, so their 44px targets do not overlap.
+                  <div className="flex flex-none gap-5">
+                    <IconButton label={`Edit ${t.name}`} onClick={() => setBuilding(t)}>
+                      <Pencil size={16} strokeWidth={1.8} aria-hidden="true" />
+                    </IconButton>
+                    <IconButton label={`Delete ${t.name}`} danger onClick={() => setDeleting(t)}>
+                      <Trash2 size={16} strokeWidth={1.8} aria-hidden="true" />
+                    </IconButton>
+                  </div>
                 )}
               </div>
               <p className="mt-1.5 text-meta text-ink-soft">{t.description}</p>

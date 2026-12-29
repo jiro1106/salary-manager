@@ -48,8 +48,7 @@ const openGallery = (config: Partial<Config> = {}) => {
   return view;
 };
 const choose = (name: string, action: "Edit" | "Delete") => {
-  fireEvent.click(button(`Options for ${name}`));
-  fireEvent.click(screen.getByRole("menuitem", { name: action }));
+  fireEvent.click(button(`${action} ${name}`));
 };
 const apply = (name: string) => {
   fireEvent.click(within(card(name)).getByRole("button", { name: "Replace my split" }));
