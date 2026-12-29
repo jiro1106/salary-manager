@@ -1,7 +1,7 @@
 import { useState, useEffect, useId, useRef } from "react";
 import { CircleCheck, Plus, Trash2, Undo2 } from "lucide-react";
 import type { Category, Config, Expense, ExpenseDraft, Payday } from "./types";
-import { pct, peso, pesoRound, share, uid } from "./lib/format";
+import { peso, share, uid } from "./lib/format";
 import { storage } from "./lib/storage";
 import { expenseSummary, makeExpense, spentByCategory } from "./lib/expenses";
 import { CATEGORY_COLORS } from "./lib/palette";
@@ -12,6 +12,7 @@ import {
   matchTemplate,
   splitOf,
 } from "./lib/templates";
+import AllocationNotice from "./components/AllocationNotice";
 import Button from "./components/Button";
 import Calculator from "./components/Calculator";
 import Masthead from "./components/Masthead";
@@ -144,7 +145,6 @@ export default function App() {
     (s, c) => s + Number(c.percent || 0),
     0,
   );
-  const overAmount = share(salary, totalPercent - 100);
 
   // Derived rather than stored, so the masthead chip and the gallery's
   // "already your split" state stay honest the moment a figure changes.
@@ -384,21 +384,9 @@ export default function App() {
 
           {view === "split" && (
             <>
-              {/* Always mounted while this tab is, empty when the split fits:
-                  a live region has to be registered before content lands in
-                  it or the first message goes unread. The banner names the
-                  allocation consequence once, in pesos. */}
-              <div role="status">
-                {totalPercent > 100 && (
-                  <p className="mt-stack max-w-prose rounded-control bg-action-tint px-3.5 py-[9px] font-display text-meta font-semibold text-action-edge">
-                    Over by {pct(totalPercent - 100)}% ·{" "}
-                    <b className="font-bold">{pesoRound(overAmount)}</b> more
-                    than this payday
-                  </p>
-                )}
-              </div>
+              <AllocationNotice salary={salary} totalPercent={totalPercent} />
 
-              {/* Mounted empty, like the over-allocation banner above it and for
+              {/* Mounted empty, like the allocation notice above it and for
                   the same reason: a live region has to be registered before
                   anything lands in it or the first message goes unread. Empty it
                   draws no box and takes no margin.
