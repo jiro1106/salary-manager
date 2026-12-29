@@ -2,7 +2,7 @@ import { Plus } from "lucide-react";
 import { Category } from "../types";
 import CategoryCard from "./CategoryCard";
 
-interface CategoryListProps {
+export interface CategoryListProps {
   categories: Category[];
   salary: number;
   /** Expenses recorded against each category id. */
