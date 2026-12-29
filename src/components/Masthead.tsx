@@ -7,7 +7,7 @@ interface MastheadProps {
    * Whether the wordmark is this screen's title. On the home screen it is
    * — there is no other heading, and without this the page offered a
    * screen reader nothing to navigate by. The templates screen names
-   * itself ("Start from a known split"), so there the wordmark is the
+   * itself ("Choose a split"), so there the wordmark is the
    * brand rather than the title and stays a plain span.
    */
   titles?: boolean;
