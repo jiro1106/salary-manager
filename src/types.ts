@@ -1,3 +1,5 @@
+import type { Template } from "./lib/templates";
+
 export interface Category {
   id: string;
   name: string;
@@ -43,10 +45,16 @@ export interface Payday {
   endedAt: string;
 }
 
+/** How the Split tab lists its categories. */
+export type SplitLayout = "cards" | "table";
+
 export interface Config {
   salary: number;
   categories: Category[];
   expenses?: Expense[];
   startedAt?: string | null;
   pastPaydays?: Payday[];
+  splitLayout?: SplitLayout;
+  /** Splits the user built, listed in the gallery beside the shipped ones. */
+  savedSplits?: Template[];
 }

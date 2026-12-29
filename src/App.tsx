@@ -1,10 +1,10 @@
 import { useState, useEffect, useId, useRef } from "react";
 import { CircleCheck, Plus, Trash2, Undo2 } from "lucide-react";
-import type { Category, Config, Expense, ExpenseDraft, Payday } from "./types";
+import type { Category, Config, Expense, ExpenseDraft, Payday, SplitLayout } from "./types";
 import { peso, share, uid } from "./lib/format";
 import { storage } from "./lib/storage";
 import { expenseSummary, makeExpense, spentByCategory } from "./lib/expenses";
-import { CATEGORY_COLORS } from "./lib/palette";
+import { nextColor } from "./lib/palette";
 import {
   Template,
   defaultCategories,
@@ -40,6 +40,8 @@ export default function App() {
   // When the current payday began. Null until a first salary is saved.
   const [startedAt, setStartedAt] = useState<string | null>(null);
   const [pastPaydays, setPastPaydays] = useState<Payday[]>([]);
+  const [splitLayout, setSplitLayout] = useState<SplitLayout>("cards");
+  const [savedSplits, setSavedSplits] = useState<Template[]>([]);
   const [newPaydayOpen, setNewPaydayOpen] = useState(false);
   // "new" opens a blank dialog; an expense opens it on that expense to edit.
   const [expenseDialog, setExpenseDialog] = useState<Expense | "new" | null>(null);
@@ -92,6 +94,8 @@ export default function App() {
       const loaded = cfg.expenses ?? [];
       setExpenses(loaded);
       setPastPaydays(cfg.pastPaydays ?? []);
+      setSplitLayout(cfg.splitLayout ?? "cards");
+      setSavedSplits(cfg.savedSplits ?? []);
       // Data saved before paydays had a start date: its earliest expense, or now.
       const earliest = loaded.map((e) => e.created_at).sort()[0];
       setStartedAt(cfg.startedAt ?? earliest ?? (cfg.salary ? new Date().toISOString() : null));
@@ -107,7 +111,8 @@ export default function App() {
     // mount pass, so nothing would be attached until the first edit.
     const save = () => {
       if (skipSave.current) return;
-      if (!storage.set<Config>(CONFIG_KEY, { salary, categories, expenses, startedAt, pastPaydays })) {
+      const config = { salary, categories, expenses, startedAt, pastPaydays, splitLayout, savedSplits };
+      if (!storage.set<Config>(CONFIG_KEY, config)) {
         setStorageBlocked(true);
       }
     };
@@ -130,7 +135,7 @@ export default function App() {
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("pagehide", flush);
     };
-  }, [salary, categories, expenses, startedAt, pastPaydays]);
+  }, [salary, categories, expenses, startedAt, pastPaydays, splitLayout, savedSplits]);
 
   const { spent, remaining } = expenseSummary(salary, expenses);
   // A filter on a category that has since been deleted falls back to all.
@@ -172,18 +177,7 @@ export default function App() {
   };
 
   const addCategory = () => {
-    // The next ink in the palette's own order that is not already on
-    // screen, so a fresh card never arrives wearing a colour the reader
-    // is already looking at. Keyed on what is in use rather than on
-    // `categories.length`, which was the same thing right up until
-    // something was deleted: drop the middle card of three and the length
-    // falls back to 2, and the next add hands out the ink the third card
-    // is still wearing. Falls through to the length rotation once all five
-    // are taken, where a repeat is unavoidable and the order is the point.
-    const used = new Set(categories.map((c) => c.color));
-    const color =
-      CATEGORY_COLORS.find((c) => !used.has(c)) ??
-      CATEGORY_COLORS[categories.length % CATEGORY_COLORS.length];
+    const color = nextColor(categories.map((c) => c.color));
     setCategories((cs) => [
       ...cs,
       {
@@ -259,6 +253,8 @@ export default function App() {
     setCategories(defaultCategories());
     setExpenses([]);
     setPastPaydays([]);
+    setSplitLayout("cards");
+    setSavedSplits([]);
     setStartedAt(null);
     setUndo(null);
     setView("salary");

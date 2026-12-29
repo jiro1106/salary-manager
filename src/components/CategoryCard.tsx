@@ -1,12 +1,9 @@
-import { useState } from "react";
 import type { CSSProperties } from "react";
 import { Category } from "../types";
 import { peso, share } from "../lib/format";
 import { iconOf } from "../lib/icons";
-import CategoryDialog from "./CategoryDialog";
-import CategoryMenu from "./CategoryMenu";
-import ConfirmDialog from "./ConfirmDialog";
-import NumberField from "./NumberField";
+import { PesoField, PercentField } from "./AllotmentFields";
+import CategoryActions from "./CategoryActions";
 
 interface CategoryCardProps {
   category: Category;
@@ -23,16 +20,8 @@ export default function CategoryCard({
   onChange,
   onRemove,
 }: CategoryCardProps) {
-  const [confirmOpen, setConfirmOpen] = useState(false);
-  const [editOpen, setEditOpen] = useState(false);
-
   const Icon = iconOf(cat.icon);
   const catAmount = share(salary, cat.percent);
-
-  const confirmDelete = () => {
-    setConfirmOpen(false);
-    onRemove();
-  };
 
   // What is left of this category's budget after its expenses.
   const left = catAmount - spent;
@@ -72,11 +61,7 @@ export default function CategoryCard({
           <h2 className="min-w-0 flex-1 truncate font-display text-title font-bold">
             {cat.name}
           </h2>
-          <CategoryMenu
-            name={cat.name}
-            onEdit={() => setEditOpen(true)}
-            onDelete={() => setConfirmOpen(true)}
-          />
+          <CategoryActions category={cat} onChange={onChange} onRemove={onRemove} />
         </div>
 
         {/* One labelled figure, then the meter, then the two inputs to it.
@@ -112,59 +97,25 @@ export default function CategoryCard({
         </div>
         <div className="mt-1.5 flex flex-wrap items-center justify-between gap-x-3 font-display text-meta">
           <span>{spent > 0 ? `${peso(spent)} spent` : "Nothing spent"}</span>
-          {/* Two linked fields for the same allotment. Percent is what is
-              stored, so a peso entry is converted to it and the allotment
-              keeps its share when the salary changes. With no salary there
-              is no percent to derive, so the peso field is off. */}
           <span className="ml-auto flex items-center gap-2">
             of
-            <NumberField
-              value={Math.round(catAmount * 100) / 100}
-              onChange={(amount) => onChange({ percent: (amount * 100) / salary })}
-              label={
-                salary > 0
-                  ? `${cat.name}: amount of this payday`
-                  : `${cat.name}: amount, set a salary first`
-              }
-              unit="₱"
+            <PesoField
+              name={cat.name}
+              percent={cat.percent}
+              salary={salary}
+              onChange={(percent) => onChange({ percent })}
               tone="colour"
-              width="w-[6ch]"
-              disabled={salary <= 0}
             />
             <span aria-hidden="true">=</span>
-            <NumberField
-              value={cat.percent}
+            <PercentField
+              name={cat.name}
+              percent={cat.percent}
               onChange={(percent) => onChange({ percent })}
-              label={`${cat.name}: share of this payday`}
-              unit="%"
               tone="colour"
-              width="w-[5ch]"
             />
           </span>
         </div>
       </div>
-
-      {editOpen && (
-        <CategoryDialog
-          name={cat.name}
-          onClose={() => setEditOpen(false)}
-          onSave={(name) => onChange({ name })}
-        />
-      )}
-
-      <ConfirmDialog
-        open={confirmOpen}
-        title={`Delete "${cat.name}"?`}
-        // The dialog survives undo because the two answer different
-        // questions: it names what is about to go (a card, and everything
-        // filed under it), and the undo bar catches the reader who said
-        // yes to that and meant no.
-        description={`Its ${Math.round(Number(cat.percent) || 0)}% goes back to unassigned. You can undo this straight after.`}
-        confirmLabel="Delete category"
-        danger
-        onConfirm={confirmDelete}
-        onCancel={() => setConfirmOpen(false)}
-      />
     </article>
   );
 }

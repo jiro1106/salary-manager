@@ -1,0 +1,40 @@
+interface SegmentedProps<T extends string> {
+  /** The radio group's form name, unique on the page. */
+  name: string;
+  options: { value: T; label: string }[];
+  value: T;
+  onChange: (value: T) => void;
+}
+
+/**
+ * A row of chips, one chosen. Native radios, so arrow keys come free: the
+ * input is visually hidden and the label is the chip. The caller wraps it
+ * in a named fieldset.
+ */
+export default function Segmented<T extends string>({ name, options, value, onChange }: SegmentedProps<T>) {
+  return (
+    <div className="inline-flex gap-1 rounded-control bg-sunk p-1">
+      {options.map((o) => (
+        <label
+          key={o.value}
+          className={[
+            "cursor-pointer rounded-control px-3.5 py-2 text-meta font-semibold",
+            "transition-colors duration-fast ease-paper",
+            "has-[:focus-visible]:outline has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-offset-[3px] has-[:focus-visible]:outline-blue",
+            value === o.value ? "bg-card text-ink shadow-field" : "text-ink-soft hover:text-ink",
+          ].join(" ")}
+        >
+          <input
+            type="radio"
+            name={name}
+            value={o.value}
+            checked={value === o.value}
+            onChange={() => onChange(o.value)}
+            className="sr-only"
+          />
+          {o.label}
+        </label>
+      ))}
+    </div>
+  );
+}
