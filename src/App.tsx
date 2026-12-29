@@ -6,6 +6,7 @@ import { storage } from "./lib/storage";
 import { expenseSummary, makeExpense, spentByCategory } from "./lib/expenses";
 import { nextColor } from "./lib/palette";
 import {
+  TEMPLATES,
   Template,
   defaultCategories,
   instantiateTemplate,
@@ -161,7 +162,7 @@ export default function App() {
 
   // Derived rather than stored, so the masthead chip and the gallery's
   // "already your split" state stay honest the moment a figure changes.
-  const currentTemplate = matchTemplate(categories);
+  const currentTemplate = matchTemplate(categories, [...savedSplits, ...TEMPLATES]);
 
   const updateCategory = (id: string, patch: Partial<Category>) =>
     setCategories((cs) =>
@@ -209,6 +210,21 @@ export default function App() {
       `Replaced your split with ${template.name}`,
     );
     setView("split");
+  };
+
+  // Saving and deleting only touch the gallery's list. The split in use
+  // is a copy, so it stays as it is until a split is applied again.
+  const saveSplit = (split: Template) => {
+    const exists = savedSplits.some((s) => s.id === split.id);
+    setSavedSplits(
+      exists ? savedSplits.map((s) => (s.id === split.id ? split : s)) : [...savedSplits, split],
+    );
+    notify(`${exists ? "Updated" : "Saved"} "${split.name}"`);
+  };
+
+  const deleteSplit = (split: Template) => {
+    setSavedSplits(savedSplits.filter((s) => s.id !== split.id));
+    notify(`Deleted "${split.name}"`, true);
   };
 
   const addExpense = (draft: ExpenseDraft) => {
@@ -308,6 +324,10 @@ export default function App() {
         onSelect={applyTemplate}
         onBack={() => setView("split")}
         currentTemplateId={currentTemplate?.id ?? null}
+        savedSplits={savedSplits}
+        salary={salary}
+        onSave={saveSplit}
+        onDelete={deleteSplit}
       />
       {toastRegion}
       </>
