@@ -168,13 +168,16 @@ export const instantiateTemplate = (template: Template): Category[] =>
   template.categories.map((c) => ({ ...c, id: uid() }));
 
 /**
- * Which template the current split came from, or null once it has been
- * edited away from all of them. Derived rather than stored, so the
+ * Which of `templates` the current split came from, or null once it has
+ * been edited away from all of them. Derived rather than stored, so the
  * masthead chip and the gallery's "already your split" state stay
  * honest the moment a percentage changes.
  */
-export const matchTemplate = (categories: Category[]): Template | null =>
-  TEMPLATES.find(
+export const matchTemplate = (
+  categories: Category[],
+  templates: Template[] = TEMPLATES,
+): Template | null =>
+  templates.find(
     (t) =>
       t.categories.length === categories.length &&
       t.categories.every(
