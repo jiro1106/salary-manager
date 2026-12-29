@@ -18,8 +18,10 @@ import Calculator from "./components/Calculator";
 import Masthead from "./components/Masthead";
 import PaydayHeader from "./components/PaydayHeader";
 import TemplateGallery from "./components/TemplateGallery";
+import Segmented from "./components/Segmented";
 import SettingsScreen from "./components/SettingsScreen";
 import CategoryList from "./components/CategoryList";
+import CategoryTable from "./components/CategoryTable";
 import ExpenseDialog from "./components/ExpenseDialog";
 import ExpenseHistory from "./components/ExpenseHistory";
 import NewPaydayDialog from "./components/NewPaydayDialog";
@@ -30,6 +32,11 @@ import ViewTabs, { Tab, panelId, tabId } from "./components/ViewTabs";
 const CONFIG_KEY = "salary-manager:config";
 
 type View = Tab | "templates" | "settings";
+
+const LAYOUTS: { value: SplitLayout; label: string }[] = [
+  { value: "cards", label: "Cards" },
+  { value: "table", label: "Table" },
+];
 
 export default function App() {
   const [view, setView] = useState<View>("salary");
@@ -137,6 +144,7 @@ export default function App() {
     };
   }, [salary, categories, expenses, startedAt, pastPaydays, splitLayout, savedSplits]);
 
+  const SplitView = splitLayout === "table" ? CategoryTable : CategoryList;
   const { spent, remaining } = expenseSummary(salary, expenses);
   // A filter on a category that has since been deleted falls back to all.
   const filterCategory = categories.find((c) => c.id === expenseFilter);
@@ -356,10 +364,16 @@ export default function App() {
             it, so what the split and the expenses are measured against is
             never out of sight. Expenses carries it in its own figures row. */}
         {view === "split" && (
-          <p className="mt-stack flex items-baseline gap-3">
-            <span className="text-label font-bold uppercase tracking-caps text-ink-soft">Salary</span>
-            <span className="font-display text-title font-bold text-ink tabular-nums">{peso(salary)}</span>
-          </p>
+          <div className="mt-stack flex flex-wrap items-center justify-between gap-3">
+            <p className="flex items-baseline gap-3">
+              <span className="text-label font-bold uppercase tracking-caps text-ink-soft">Salary</span>
+              <span className="font-display text-title font-bold text-ink tabular-nums">{peso(salary)}</span>
+            </p>
+            <fieldset>
+              <legend className="sr-only">Layout</legend>
+              <Segmented name="split-layout" options={LAYOUTS} value={splitLayout} onChange={setSplitLayout} />
+            </fieldset>
+          </div>
         )}
 
         {/* One panel, relabelled per tab: only the selected tab's content
@@ -415,7 +429,7 @@ export default function App() {
                 )}
               </div>
 
-              <CategoryList
+              <SplitView
                 categories={categories}
                 salary={salary}
                 spent={spentByCategory(expenses)}
