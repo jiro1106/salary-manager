@@ -286,7 +286,7 @@ export default function PaydayHeader({
                 />
               </div>
             </div>
-            <b className="font-display text-title font-bold text-ink tabular-nums">
+            <b className="font-display text-ui font-bold text-ink tabular-nums">
               {peso(share(salary, c.percent))}
             </b>
           </li>
