@@ -10,11 +10,15 @@ const isListOf = (v: unknown, test: (item: unknown) => boolean): boolean => Arra
 /** Fields added after the first release are missing from older data. */
 const optional = (v: unknown, test: (value: unknown) => boolean): boolean => v == null || test(v);
 
+// Hex only: the color goes into a CSS gradient, where other text could load a URL.
+const isColor = (v: unknown): boolean => typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v);
+
 // A template's categories have no id, so the id is checked separately.
 // Percent is coerced everywhere it is read, so a blank one is allowed here.
 const isCategoryDef = (v: unknown): boolean =>
   isObject(v) &&
-  hasStrings(v, "name", "icon", "color") &&
+  hasStrings(v, "name", "icon") &&
+  isColor(v.color) &&
   Number.isFinite(Number(v.percent)) &&
   optional(v.fixed, isNumber);
 

@@ -41,6 +41,7 @@ describe("parseBackup", () => {
   it.each([
     ["a salary that isn't a number", { ...full, salary: "1000" }],
     ["a null category", { ...full, categories: [null] }],
+    ["a color carrying other CSS", { ...full, categories: [{ ...category, color: "red), url(https://example.com/x" }] }],
     ["an unreadable expense date", { ...full, expenses: [{ ...expense, created_at: "soon" }] }],
     ["a past payday without expenses", { ...full, pastPaydays: [{ ...full.pastPaydays[0], expenses: undefined }] }],
     ["a saved split without categories", { ...full, savedSplits: [{ id: "s", name: "Mine", description: "" }] }],
