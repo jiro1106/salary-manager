@@ -235,6 +235,19 @@ describe("tabs", () => {
     expect(screen.getByText(/over by 20%/i)).toBeTruthy();
   });
 
+  it("reports unassigned money on the Split tab", async () => {
+    localStorage.setItem("salary-manager:config", JSON.stringify({
+      salary: 1000, categories: [{ ...categories[0], percent: 80 }], expenses: [],
+    }));
+    render(<App />);
+    fireEvent.click(screen.getByRole("tab", { name: "Split" }));
+    const notice = screen.getByText(/not assigned to a category/i);
+    expect(notice.textContent).toBe("₱200.00 not assigned to a category · 20% left");
+    fireEvent.change(screen.getByRole("textbox", { name: "Food: share of this payday" }), { target: { value: "100" } });
+    expect(screen.queryByText(/not assigned to a category/i)).toBeNull();
+    expect(screen.queryByText(/over by/i)).toBeNull();
+  });
+
   it("confirms an added expense in a toast", async () => {
     localStorage.setItem("salary-manager:config", JSON.stringify({ salary: 1000, categories, expenses: [] }));
     render(<App />);

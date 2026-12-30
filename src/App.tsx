@@ -1,24 +1,30 @@
-import { useState, useEffect, useId, useRef } from "react";
-import { CircleCheck, Plus, Trash2, Undo2 } from "lucide-react";
-import type { Category, Config, Expense, ExpenseDraft, Payday } from "./types";
-import { pct, peso, pesoRound, share, uid } from "./lib/format";
+import { useState, useEffect, useId, useMemo, useRef } from "react";
+import { CircleCheck, LayoutGrid, Plus, Table2, Trash2, Undo2 } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+import type { Category, Config, Expense, ExpenseDraft, Payday, SplitLayout } from "./types";
+import { applyFixed } from "./lib/allocation";
+import { peso, share, uid } from "./lib/format";
 import { storage } from "./lib/storage";
 import { expenseSummary, makeExpense, spentByCategory } from "./lib/expenses";
-import { CATEGORY_COLORS } from "./lib/palette";
+import { nextColor } from "./lib/palette";
 import {
+  TEMPLATES,
   Template,
   defaultCategories,
   instantiateTemplate,
   matchTemplate,
   splitOf,
 } from "./lib/templates";
+import AllocationNotice from "./components/AllocationNotice";
 import Button from "./components/Button";
 import Calculator from "./components/Calculator";
 import Masthead from "./components/Masthead";
 import PaydayHeader from "./components/PaydayHeader";
 import TemplateGallery from "./components/TemplateGallery";
+import Segmented from "./components/Segmented";
 import SettingsScreen from "./components/SettingsScreen";
 import CategoryList from "./components/CategoryList";
+import CategoryTable from "./components/CategoryTable";
 import ExpenseDialog from "./components/ExpenseDialog";
 import ExpenseHistory from "./components/ExpenseHistory";
 import NewPaydayDialog from "./components/NewPaydayDialog";
@@ -30,15 +36,25 @@ const CONFIG_KEY = "salary-manager:config";
 
 type View = Tab | "templates" | "settings";
 
+const LAYOUTS: { value: SplitLayout; label: string; icon: LucideIcon }[] = [
+  { value: "cards", label: "Cards", icon: LayoutGrid },
+  { value: "table", label: "Table", icon: Table2 },
+];
+
 export default function App() {
   const [view, setView] = useState<View>("salary");
   const addExpenseHelpId = useId();
   const [salary, setSalary] = useState<number>(0);
-  const [categories, setCategories] = useState<Category[]>(defaultCategories());
+  const [storedCategories, setCategories] = useState<Category[]>(defaultCategories());
+  // Derived, so locked amounts hold through every route that changes the
+  // salary or the split: a new payday, the pencil, a load, an undo.
+  const categories = useMemo(() => applyFixed(storedCategories, salary), [storedCategories, salary]);
   const [expenses, setExpenses] = useState<Expense[]>([]);
   // When the current payday began. Null until a first salary is saved.
   const [startedAt, setStartedAt] = useState<string | null>(null);
   const [pastPaydays, setPastPaydays] = useState<Payday[]>([]);
+  const [splitLayout, setSplitLayout] = useState<SplitLayout>("cards");
+  const [savedSplits, setSavedSplits] = useState<Template[]>([]);
   const [newPaydayOpen, setNewPaydayOpen] = useState(false);
   // "new" opens a blank dialog; an expense opens it on that expense to edit.
   const [expenseDialog, setExpenseDialog] = useState<Expense | "new" | null>(null);
@@ -58,7 +74,7 @@ export default function App() {
   // to be certain in advance instead of letting them find out.
   //
   // `next` is kept so the offer can expire on its own: it is the exact
-  // array the act produced, and the bar shows only while `categories` is
+  // array the act produced, and the bar shows only while `storedCategories` is
   // still that array. Any later edit builds a new one and the offer is
   // gone, which is the honest expiry — undoing after an edit would restore
   // a split from before that edit and quietly destroy it, so the undo
@@ -91,6 +107,8 @@ export default function App() {
       const loaded = cfg.expenses ?? [];
       setExpenses(loaded);
       setPastPaydays(cfg.pastPaydays ?? []);
+      setSplitLayout(cfg.splitLayout ?? "cards");
+      setSavedSplits(cfg.savedSplits ?? []);
       // Data saved before paydays had a start date: its earliest expense, or now.
       const earliest = loaded.map((e) => e.created_at).sort()[0];
       setStartedAt(cfg.startedAt ?? earliest ?? (cfg.salary ? new Date().toISOString() : null));
@@ -106,7 +124,8 @@ export default function App() {
     // mount pass, so nothing would be attached until the first edit.
     const save = () => {
       if (skipSave.current) return;
-      if (!storage.set<Config>(CONFIG_KEY, { salary, categories, expenses, startedAt, pastPaydays })) {
+      const config = { salary, categories, expenses, startedAt, pastPaydays, splitLayout, savedSplits };
+      if (!storage.set<Config>(CONFIG_KEY, config)) {
         setStorageBlocked(true);
       }
     };
@@ -129,8 +148,9 @@ export default function App() {
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("pagehide", flush);
     };
-  }, [salary, categories, expenses, startedAt, pastPaydays]);
+  }, [salary, categories, expenses, startedAt, pastPaydays, splitLayout, savedSplits]);
 
+  const SplitView = splitLayout === "table" ? CategoryTable : CategoryList;
   const { spent, remaining } = expenseSummary(salary, expenses);
   // A filter on a category that has since been deleted falls back to all.
   const filterCategory = categories.find((c) => c.id === expenseFilter);
@@ -144,11 +164,10 @@ export default function App() {
     (s, c) => s + Number(c.percent || 0),
     0,
   );
-  const overAmount = share(salary, totalPercent - 100);
 
   // Derived rather than stored, so the masthead chip and the gallery's
   // "already your split" state stay honest the moment a figure changes.
-  const currentTemplate = matchTemplate(categories);
+  const currentTemplate = matchTemplate(categories, [...savedSplits, ...TEMPLATES]);
 
   const updateCategory = (id: string, patch: Partial<Category>) =>
     setCategories((cs) =>
@@ -172,18 +191,7 @@ export default function App() {
   };
 
   const addCategory = () => {
-    // The next ink in the palette's own order that is not already on
-    // screen, so a fresh card never arrives wearing a colour the reader
-    // is already looking at. Keyed on what is in use rather than on
-    // `categories.length`, which was the same thing right up until
-    // something was deleted: drop the middle card of three and the length
-    // falls back to 2, and the next add hands out the ink the third card
-    // is still wearing. Falls through to the length rotation once all five
-    // are taken, where a repeat is unavoidable and the order is the point.
-    const used = new Set(categories.map((c) => c.color));
-    const color =
-      CATEGORY_COLORS.find((c) => !used.has(c)) ??
-      CATEGORY_COLORS[categories.length % CATEGORY_COLORS.length];
+    const color = nextColor(categories.map((c) => c.color));
     setCategories((cs) => [
       ...cs,
       {
@@ -207,6 +215,21 @@ export default function App() {
       `Replaced your split with ${template.name}`,
     );
     setView("split");
+  };
+
+  // Saving and deleting only touch the gallery's list. The split in use
+  // is a copy, so it stays as it is until a split is applied again.
+  const saveSplit = (split: Template) => {
+    const exists = savedSplits.some((s) => s.id === split.id);
+    setSavedSplits(
+      exists ? savedSplits.map((s) => (s.id === split.id ? split : s)) : [...savedSplits, split],
+    );
+    notify(`${exists ? "Updated" : "Saved"} "${split.name}"`);
+  };
+
+  const deleteSplit = (split: Template) => {
+    setSavedSplits(savedSplits.filter((s) => s.id !== split.id));
+    notify(`Deleted "${split.name}"`, true);
   };
 
   const addExpense = (draft: ExpenseDraft) => {
@@ -259,6 +282,8 @@ export default function App() {
     setCategories(defaultCategories());
     setExpenses([]);
     setPastPaydays([]);
+    setSplitLayout("cards");
+    setSavedSplits([]);
     setStartedAt(null);
     setUndo(null);
     setView("salary");
@@ -304,6 +329,10 @@ export default function App() {
         onSelect={applyTemplate}
         onBack={() => setView("split")}
         currentTemplateId={currentTemplate?.id ?? null}
+        savedSplits={savedSplits}
+        salary={salary}
+        onSave={saveSplit}
+        onDelete={deleteSplit}
       />
       {toastRegion}
       </>
@@ -360,10 +389,16 @@ export default function App() {
             it, so what the split and the expenses are measured against is
             never out of sight. Expenses carries it in its own figures row. */}
         {view === "split" && (
-          <p className="mt-stack flex items-baseline gap-3">
-            <span className="text-label font-bold uppercase tracking-caps text-ink-soft">Salary</span>
-            <span className="font-display text-title font-bold text-ink tabular-nums">{peso(salary)}</span>
-          </p>
+          <div className="mt-stack flex flex-wrap items-center justify-between gap-3">
+            <p className="flex items-baseline gap-3">
+              <span className="text-label font-bold uppercase tracking-caps text-ink-soft">Salary</span>
+              <span className="font-display text-title font-bold text-ink tabular-nums">{peso(salary)}</span>
+            </p>
+            <fieldset>
+              <legend className="sr-only">Layout</legend>
+              <Segmented name="split-layout" options={LAYOUTS} value={splitLayout} onChange={setSplitLayout} />
+            </fieldset>
+          </div>
         )}
 
         {/* One panel, relabelled per tab: only the selected tab's content
@@ -384,21 +419,9 @@ export default function App() {
 
           {view === "split" && (
             <>
-              {/* Always mounted while this tab is, empty when the split fits:
-                  a live region has to be registered before content lands in
-                  it or the first message goes unread. The banner names the
-                  allocation consequence once, in pesos. */}
-              <div role="status">
-                {totalPercent > 100 && (
-                  <p className="mt-stack max-w-prose rounded-control bg-action-tint px-3.5 py-[9px] font-display text-meta font-semibold text-action-edge">
-                    Over by {pct(totalPercent - 100)}% ·{" "}
-                    <b className="font-bold">{pesoRound(overAmount)}</b> more
-                    than this payday
-                  </p>
-                )}
-              </div>
+              <AllocationNotice salary={salary} totalPercent={totalPercent} />
 
-              {/* Mounted empty, like the over-allocation banner above it and for
+              {/* Mounted empty, like the allocation notice above it and for
                   the same reason: a live region has to be registered before
                   anything lands in it or the first message goes unread. Empty it
                   draws no box and takes no margin.
@@ -410,7 +433,7 @@ export default function App() {
                   times it out: an offer that expires while the reader is still
                   working out what happened is not an offer. */}
               <div role="status">
-                {undo !== null && undo.next === categories && (
+                {undo !== null && undo.next === storedCategories && (
                   <div className="mt-stack flex flex-wrap items-center justify-between gap-3 rounded-slab border border-line bg-card px-card-x py-3.5">
                     <p className="font-display text-meta font-semibold text-ink-soft">
                       {undo.label}
@@ -431,7 +454,7 @@ export default function App() {
                 )}
               </div>
 
-              <CategoryList
+              <SplitView
                 categories={categories}
                 salary={salary}
                 spent={spentByCategory(expenses)}

@@ -20,3 +20,14 @@ export const PUNCH = CATEGORY_COLORS[0];
 export const ZEST = CATEGORY_COLORS[1];
 export const LIME = CATEGORY_COLORS[2];
 export const AQUA = CATEGORY_COLORS[3];
+
+/**
+ * The next ink in the palette's own order that is not already in use, so
+ * a fresh category never arrives wearing a colour the reader is already
+ * looking at. Keyed on what is in use rather than on the count: delete the
+ * middle of three and the count hands out the ink the third still wears.
+ * Falls through to the rotation once all five are taken.
+ */
+export const nextColor = (used: string[]): string =>
+  CATEGORY_COLORS.find((c) => !used.includes(c)) ??
+  CATEGORY_COLORS[used.length % CATEGORY_COLORS.length];

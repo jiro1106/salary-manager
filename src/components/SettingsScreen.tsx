@@ -2,6 +2,7 @@ import { useState } from "react";
 import { RotateCcw } from "lucide-react";
 import Button from "./Button";
 import ConfirmDialog from "./ConfirmDialog";
+import Segmented from "./Segmented";
 import SubScreen from "./SubScreen";
 import { Theme, setTheme, storedTheme } from "../lib/theme";
 
@@ -32,8 +33,6 @@ export default function SettingsScreen({ onBack, onReset }: SettingsScreenProps)
       <h1 className="font-display text-sec font-extrabold">Settings</h1>
 
       <div className="mt-4 divide-y divide-line">
-        {/* Native radios, so arrow keys and the group's name come free;
-            the input is visually hidden and the label is the chip. */}
         <fieldset className={ROW}>
           <legend className="sr-only">Theme</legend>
           <div className="min-w-0">
@@ -42,40 +41,23 @@ export default function SettingsScreen({ onBack, onReset }: SettingsScreenProps)
               System follows your device. Category colours stay the same in both.
             </p>
           </div>
-          <div className="inline-flex gap-1 rounded-control bg-sunk p-1">
-            {THEMES.map((t) => (
-              <label
-                key={t.value}
-                className={[
-                  "cursor-pointer rounded-control px-3.5 py-2 text-meta font-semibold",
-                  "transition-colors duration-fast ease-paper",
-                  "has-[:focus-visible]:outline has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-offset-[3px] has-[:focus-visible]:outline-blue",
-                  theme === t.value ? "bg-card text-ink shadow-field" : "text-ink-soft hover:text-ink",
-                ].join(" ")}
-              >
-                <input
-                  type="radio"
-                  name="theme"
-                  value={t.value}
-                  checked={theme === t.value}
-                  onChange={() => {
-                    setThemeState(t.value);
-                    setTheme(t.value);
-                  }}
-                  className="sr-only"
-                />
-                {t.label}
-              </label>
-            ))}
-          </div>
+          <Segmented
+            name="theme"
+            options={THEMES}
+            value={theme}
+            onChange={(next) => {
+              setThemeState(next);
+              setTheme(next);
+            }}
+          />
         </fieldset>
 
         <div className={ROW}>
           <div className="min-w-0">
             <h2 className={NAME}>Reset all data</h2>
             <p className={NOTE}>
-              Clears your salary, every category, every expense and past
-              paydays, and starts over from the default split.
+              Clears your salary, every category, every expense, past paydays
+              and saved splits, and starts over from the default split.
             </p>
           </div>
           <Button small variant="danger" onClick={() => setConfirming(true)}>
@@ -90,7 +72,7 @@ export default function SettingsScreen({ onBack, onReset }: SettingsScreenProps)
       <ConfirmDialog
         open={confirming}
         title="Reset all data?"
-        description="Your salary, categories, expenses and past paydays are erased. This cannot be undone."
+        description="Your salary, categories, expenses, past paydays and saved splits are erased. This cannot be undone."
         confirmLabel="Reset everything"
         danger
         onConfirm={() => {
