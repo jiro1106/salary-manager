@@ -61,7 +61,7 @@ export default function CategoryCard({
           <h2 className="min-w-0 flex-1 truncate font-display text-title font-bold">
             {cat.name}
           </h2>
-          <CategoryActions category={cat} onChange={onChange} onRemove={onRemove} />
+          <CategoryActions category={cat} salary={salary} onChange={onChange} onRemove={onRemove} />
         </div>
 
         {/* One labelled figure, then the meter, then the two inputs to it.
@@ -102,6 +102,7 @@ export default function CategoryCard({
             <PesoField
               name={cat.name}
               percent={cat.percent}
+              locked={cat.fixed != null}
               salary={salary}
               onChange={(percent) => onChange({ percent })}
               tone="colour"
@@ -110,6 +111,7 @@ export default function CategoryCard({
             <PercentField
               name={cat.name}
               percent={cat.percent}
+              locked={cat.fixed != null}
               onChange={(percent) => onChange({ percent })}
               tone="colour"
             />

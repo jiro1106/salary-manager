@@ -47,7 +47,7 @@ export default function CategoryTable(props: CategoryListProps) {
             <th scope="col" className={`${HEAD} ${NUM} w-[136px] narrow:w-[102px]`}>Amount</th>
             <th scope="col" className={`${HEAD} ${NUM} w-[112px] narrow:hidden`}>Spent</th>
             <th scope="col" className={`${HEAD} ${NUM} w-[116px] narrow:hidden`}>Left</th>
-            <th scope="col" className={`${HEAD} w-[44px] narrow:w-[32px]`}>
+            <th scope="col" className={`${HEAD} w-[80px] narrow:w-[32px]`}>
               <span className="sr-only">Actions</span>
             </th>
           </tr>
@@ -73,6 +73,7 @@ export default function CategoryTable(props: CategoryListProps) {
                   <PercentField
                     name={cat.name}
                     percent={cat.percent}
+                    locked={cat.fixed != null}
                     onChange={setPercent}
                     tone="sunk"
                     width="w-[5ch] narrow:w-[4ch]"
@@ -82,6 +83,7 @@ export default function CategoryTable(props: CategoryListProps) {
                   <PesoField
                     name={cat.name}
                     percent={cat.percent}
+                    locked={cat.fixed != null}
                     salary={salary}
                     onChange={setPercent}
                     tone="sunk"
@@ -93,9 +95,11 @@ export default function CategoryTable(props: CategoryListProps) {
                   <Balance left={left} className="block" />
                 </td>
                 <td className={`${CELL} pl-0`}>
-                  <div className="flex justify-end">
+                  {/* Stacked on a phone: side by side would take the name's room. */}
+                  <div className="flex items-center justify-end gap-3 narrow:flex-col narrow:items-end narrow:gap-5">
                     <CategoryActions
                       category={cat}
+                      salary={salary}
                       onChange={(patch) => onChangeCategory(cat.id, patch)}
                       onRemove={() => onRemoveCategory(cat.id)}
                       tone="card"

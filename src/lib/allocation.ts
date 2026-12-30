@@ -1,3 +1,4 @@
+import type { Category } from "../types";
 import { share } from "./format";
 
 /**
@@ -14,3 +15,13 @@ export function allocationGap(
   const shown = salary > 0 ? amount : percent;
   return Math.abs(shown) < 0.005 ? null : { percent, amount };
 }
+
+/**
+ * Locked categories keep their pesos, so their percent is worked out from
+ * the salary instead. With no salary there is no percent to work out, and
+ * the last one stands.
+ */
+export const applyFixed = (categories: Category[], salary: number): Category[] =>
+  salary > 0
+    ? categories.map((c) => (c.fixed == null ? c : { ...c, percent: (c.fixed * 100) / salary }))
+    : categories;

@@ -12,7 +12,10 @@ export interface Category {
     | "CreditCard"
     | "TrendingUp";
   color: string;
+  /** Share of the payday. For a locked category it follows `fixed`: see `applyFixed`. */
   percent: number;
+  /** Set when the category is locked: its amount in pesos, whatever the payday. */
+  fixed?: number;
 }
 
 export interface Expense {

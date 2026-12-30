@@ -7,6 +7,8 @@ interface AllotmentFieldProps {
   percent: number;
   /** Both fields report a percent, whichever unit was typed. */
   onChange: (percent: number) => void;
+  /** Fixed in pesos: shown, not editable, until it is unlocked. */
+  locked?: boolean;
   tone?: "card" | "sunk" | "colour";
   width?: string;
 }
@@ -23,6 +25,7 @@ export function PesoField({
   percent,
   salary,
   onChange,
+  locked,
   tone,
   width = "w-[6ch]",
 }: AllotmentFieldProps & { salary: number }) {
@@ -34,12 +37,12 @@ export function PesoField({
       unit="₱"
       tone={tone}
       width={width}
-      disabled={salary <= 0}
+      disabled={locked || salary <= 0}
     />
   );
 }
 
-export function PercentField({ name, percent, onChange, tone, width = "w-[5ch]" }: AllotmentFieldProps) {
+export function PercentField({ name, percent, onChange, locked, tone, width = "w-[5ch]" }: AllotmentFieldProps) {
   return (
     <NumberField
       value={percent}
@@ -48,6 +51,7 @@ export function PercentField({ name, percent, onChange, tone, width = "w-[5ch]" 
       unit="%"
       tone={tone}
       width={width}
+      disabled={locked}
     />
   );
 }

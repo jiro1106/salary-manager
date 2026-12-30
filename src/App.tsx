@@ -1,7 +1,8 @@
-import { useState, useEffect, useId, useRef } from "react";
+import { useState, useEffect, useId, useMemo, useRef } from "react";
 import { CircleCheck, LayoutGrid, Plus, Table2, Trash2, Undo2 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { Category, Config, Expense, ExpenseDraft, Payday, SplitLayout } from "./types";
+import { applyFixed } from "./lib/allocation";
 import { peso, share, uid } from "./lib/format";
 import { storage } from "./lib/storage";
 import { expenseSummary, makeExpense, spentByCategory } from "./lib/expenses";
@@ -44,7 +45,10 @@ export default function App() {
   const [view, setView] = useState<View>("salary");
   const addExpenseHelpId = useId();
   const [salary, setSalary] = useState<number>(0);
-  const [categories, setCategories] = useState<Category[]>(defaultCategories());
+  const [storedCategories, setCategories] = useState<Category[]>(defaultCategories());
+  // Derived, so locked amounts hold through every route that changes the
+  // salary or the split: a new payday, the pencil, a load, an undo.
+  const categories = useMemo(() => applyFixed(storedCategories, salary), [storedCategories, salary]);
   const [expenses, setExpenses] = useState<Expense[]>([]);
   // When the current payday began. Null until a first salary is saved.
   const [startedAt, setStartedAt] = useState<string | null>(null);
@@ -70,7 +74,7 @@ export default function App() {
   // to be certain in advance instead of letting them find out.
   //
   // `next` is kept so the offer can expire on its own: it is the exact
-  // array the act produced, and the bar shows only while `categories` is
+  // array the act produced, and the bar shows only while `storedCategories` is
   // still that array. Any later edit builds a new one and the offer is
   // gone, which is the honest expiry — undoing after an edit would restore
   // a split from before that edit and quietly destroy it, so the undo
@@ -429,7 +433,7 @@ export default function App() {
                   times it out: an offer that expires while the reader is still
                   working out what happened is not an offer. */}
               <div role="status">
-                {undo !== null && undo.next === categories && (
+                {undo !== null && undo.next === storedCategories && (
                   <div className="mt-stack flex flex-wrap items-center justify-between gap-3 rounded-slab border border-line bg-card px-card-x py-3.5">
                     <p className="font-display text-meta font-semibold text-ink-soft">
                       {undo.label}
