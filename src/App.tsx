@@ -3,6 +3,7 @@ import { CircleCheck, LayoutGrid, Plus, Table2, Trash2, Undo2 } from "lucide-rea
 import type { LucideIcon } from "lucide-react";
 import type { Category, Config, Expense, ExpenseDraft, Payday, SplitLayout } from "./types";
 import { applyFixed } from "./lib/allocation";
+import { downloadBackup } from "./lib/backup";
 import { peso, share, uid } from "./lib/format";
 import { storage } from "./lib/storage";
 import { expenseSummary, makeExpense, spentByCategory } from "./lib/expenses";
@@ -99,24 +100,29 @@ export default function App() {
     return () => clearTimeout(t);
   }, [toast]);
 
+  // Shared by startup and restoring a backup, so both read older data alike.
+  const loadConfig = (cfg: Config) => {
+    if (cfg.salary != null) setSalary(cfg.salary);
+    if (cfg.categories) setCategories(cfg.categories);
+    const loaded = cfg.expenses ?? [];
+    setExpenses(loaded);
+    setPastPaydays(cfg.pastPaydays ?? []);
+    setSplitLayout(cfg.splitLayout ?? "cards");
+    setSavedSplits(cfg.savedSplits ?? []);
+    // Data saved before paydays had a start date: its earliest expense, or now.
+    const earliest = loaded.map((e) => e.created_at).sort()[0];
+    setStartedAt(cfg.startedAt ?? earliest ?? (cfg.salary ? new Date().toISOString() : null));
+  };
+
   useEffect(() => {
     const cfg = storage.get<Config>(CONFIG_KEY);
-    if (cfg) {
-      if (cfg.salary != null) setSalary(cfg.salary);
-      if (cfg.categories) setCategories(cfg.categories);
-      const loaded = cfg.expenses ?? [];
-      setExpenses(loaded);
-      setPastPaydays(cfg.pastPaydays ?? []);
-      setSplitLayout(cfg.splitLayout ?? "cards");
-      setSavedSplits(cfg.savedSplits ?? []);
-      // Data saved before paydays had a start date: its earliest expense, or now.
-      const earliest = loaded.map((e) => e.created_at).sort()[0];
-      setStartedAt(cfg.startedAt ?? earliest ?? (cfg.salary ? new Date().toISOString() : null));
-    }
+    if (cfg) loadConfig(cfg);
     setTimeout(() => {
       skipSave.current = false;
     }, 0);
   }, []);
+
+  const config: Config = { salary, categories, expenses, startedAt, pastPaydays, splitLayout, savedSplits };
 
   useEffect(() => {
     // The guard sits inside save() rather than at the top of the effect: an
@@ -124,7 +130,6 @@ export default function App() {
     // mount pass, so nothing would be attached until the first edit.
     const save = () => {
       if (skipSave.current) return;
-      const config = { salary, categories, expenses, startedAt, pastPaydays, splitLayout, savedSplits };
       if (!storage.set<Config>(CONFIG_KEY, config)) {
         setStorageBlocked(true);
       }
@@ -275,8 +280,20 @@ export default function App() {
     notify("Started new payday");
   };
 
-  // No undo: it is the one act that leaves nothing to restore from, so
-  // the settings screen asks first instead.
+  // From state rather than storage, so it still works when storage is blocked.
+  const exportBackup = () => {
+    downloadBackup(config);
+    notify("Backup exported");
+  };
+
+  // No undo for this or the reset below, so the settings screen asks first.
+  const restoreBackup = (backup: Config) => {
+    loadConfig(backup);
+    setUndo(null);
+    setView("salary");
+    notify("Backup restored");
+  };
+
   const resetAll = () => {
     setSalary(0);
     setCategories(defaultCategories());
@@ -316,7 +333,12 @@ export default function App() {
   if (view === "settings") {
     return (
       <>
-      <SettingsScreen onBack={() => setView(salary ? "expenses" : "salary")} onReset={resetAll} />
+      <SettingsScreen
+        onBack={() => setView(salary ? "expenses" : "salary")}
+        onExport={exportBackup}
+        onRestore={restoreBackup}
+        onReset={resetAll}
+      />
       {toastRegion}
       </>
     );

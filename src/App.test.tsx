@@ -28,6 +28,7 @@ const openExpenses = () => {
 
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
 
@@ -365,6 +366,41 @@ describe("settings", () => {
       expect(saved.pastPaydays).toEqual([]);
       expect(saved.categories.map((c: Category) => c.name)).not.toContain("Food");
     });
+  });
+
+  it("exports a backup that restores everything after a reset", async () => {
+    let exported: Blob | undefined;
+    vi.spyOn(URL, "createObjectURL").mockImplementation((blob) => { exported = blob as Blob; return "blob:backup"; });
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+    const original = {
+      salary: 1000, categories, expenses: [expense("a", "Lunch", 100, "2026-09-30T12:00:00Z")],
+      startedAt: "2026-09-30T12:00:00Z", pastPaydays: [], splitLayout: "table", savedSplits: [],
+    };
+    localStorage.setItem("salary-manager:config", JSON.stringify(original));
+    render(<App />);
+    fireEvent.click(await screen.findByRole("button", { name: "Settings" }));
+    fireEvent.click(screen.getByRole("button", { name: "Export" }));
+    expect((click.mock.contexts[0] as HTMLAnchorElement).download).toMatch(/^nala-backup-\d{4}-\d{2}-\d{2}\.json$/);
+
+    fireEvent.click(screen.getByRole("button", { name: "Reset" }));
+    fireEvent.click(screen.getByRole("button", { name: "Reset everything" }));
+    const saved = () => JSON.parse(localStorage.getItem("salary-manager:config")!);
+    await waitFor(() => expect(saved().salary).toBe(0));
+
+    fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+    fireEvent.change(screen.getByLabelText("Backup file"), { target: { files: [new File([exported!], "nala.json")] } });
+    fireEvent.click(await screen.findByRole("button", { name: "Restore backup" }));
+    await waitFor(() => expect(saved()).toEqual(original));
+  });
+
+  it("changes nothing when the chosen file is not a backup", async () => {
+    localStorage.setItem("salary-manager:config", JSON.stringify({ salary: 1000, categories, expenses: [] }));
+    render(<App />);
+    fireEvent.click(await screen.findByRole("button", { name: "Settings" }));
+    fireEvent.change(screen.getByLabelText("Backup file"), { target: { files: [new File(["{}"], "other.json")] } });
+    expect((await screen.findByRole("alert")).textContent).toContain("not a Nala backup");
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(JSON.parse(localStorage.getItem("salary-manager:config")!).salary).toBe(1000);
   });
 
   it("switches to dark and remembers the choice", async () => {
