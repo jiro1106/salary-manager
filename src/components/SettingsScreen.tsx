@@ -1,9 +1,11 @@
-import { useState } from "react";
-import { RotateCcw } from "lucide-react";
+import { useRef, useState } from "react";
+import { Download, RotateCcw, Upload } from "lucide-react";
 import Button from "./Button";
 import ConfirmDialog from "./ConfirmDialog";
 import Segmented from "./Segmented";
 import SubScreen from "./SubScreen";
+import type { Config } from "../types";
+import { parseBackup } from "../lib/backup";
 import { Theme, setTheme, storedTheme } from "../lib/theme";
 
 const THEMES: { value: Theme; label: string }[] = [
@@ -12,7 +14,7 @@ const THEMES: { value: Theme; label: string }[] = [
   { value: "dark", label: "Dark" },
 ];
 
-// No groups and no cards while there are only two: each setting is a row
+// No groups and no cards while there are only a few: each setting is a row
 // on the page, split from the next by a hairline. Group them under
 // headings again once there are enough to need it.
 const ROW = "flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-5";
@@ -21,12 +23,24 @@ const NOTE = "mt-1 max-w-prose text-meta text-ink-soft";
 
 interface SettingsScreenProps {
   onBack: () => void;
+  onExport: () => void;
+  onRestore: (backup: Config) => void;
   onReset: () => void;
 }
 
-export default function SettingsScreen({ onBack, onReset }: SettingsScreenProps) {
+export default function SettingsScreen({ onBack, onExport, onRestore, onReset }: SettingsScreenProps) {
   const [confirming, setConfirming] = useState(false);
   const [theme, setThemeState] = useState<Theme>(storedTheme);
+  const fileRef = useRef<HTMLInputElement>(null);
+  // A checked backup, waiting on the dialog.
+  const [backup, setBackup] = useState<{ fileName: string; config: Config } | null>(null);
+  const [fileError, setFileError] = useState(false);
+
+  const readBackup = async (file: File) => {
+    const config = parseBackup(await file.text().catch(() => ""));
+    setFileError(!config);
+    setBackup(config && { fileName: file.name, config });
+  };
 
   return (
     <SubScreen backLabel="Back" onBack={onBack}>
@@ -54,6 +68,51 @@ export default function SettingsScreen({ onBack, onReset }: SettingsScreenProps)
 
         <div className={ROW}>
           <div className="min-w-0">
+            <h2 className={NAME}>Back up your data</h2>
+            <p className={NOTE}>
+              Saves a file with your salary, categories, expenses, past paydays
+              and saved splits. Anyone who opens it can read them, so keep it
+              somewhere private.
+            </p>
+          </div>
+          <Button small variant="alt" onClick={onExport}>
+            <Download size={15} strokeWidth={2.2} aria-hidden="true" />
+            Export
+          </Button>
+        </div>
+
+        <div className={ROW}>
+          <div className="min-w-0">
+            <h2 className={NAME}>Restore from a backup</h2>
+            <p className={NOTE}>Replaces what is in Nala now with what is in the file.</p>
+            {fileError && (
+              <p role="alert" className="mt-1 max-w-prose text-meta text-action-edge">
+                That file is damaged or is not a Nala backup. Nothing was changed.
+              </p>
+            )}
+          </div>
+          <input
+            ref={fileRef}
+            type="file"
+            accept=".json,application/json"
+            aria-label="Backup file"
+            hidden
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              // Cleared so choosing the same file again still fires a change.
+              e.target.value = "";
+              setFileError(false);
+              if (file) void readBackup(file);
+            }}
+          />
+          <Button small variant="alt" onClick={() => fileRef.current?.click()}>
+            <Upload size={15} strokeWidth={2.2} aria-hidden="true" />
+            Choose file
+          </Button>
+        </div>
+
+        <div className={ROW}>
+          <div className="min-w-0">
             <h2 className={NAME}>Reset all data</h2>
             <p className={NOTE}>
               Clears your salary, every category, every expense, past paydays
@@ -67,8 +126,20 @@ export default function SettingsScreen({ onBack, onReset }: SettingsScreenProps)
         </div>
       </div>
 
-      {/* The one act in the app with no undo behind it, so it keeps the
-          dialog: there is nothing left for an undo bar to restore from. */}
+      <ConfirmDialog
+        open={backup !== null}
+        title="Restore this backup?"
+        description={`Your current salary, categories, expenses, past paydays and saved splits are replaced with "${backup?.fileName}". This cannot be undone.`}
+        confirmLabel="Restore backup"
+        danger
+        onConfirm={() => {
+          if (backup) onRestore(backup.config);
+        }}
+        onCancel={() => setBackup(null)}
+      />
+
+      {/* No undo behind it, so it keeps the dialog: there is nothing left
+          for an undo bar to restore from. */}
       <ConfirmDialog
         open={confirming}
         title="Reset all data?"
