@@ -129,7 +129,6 @@ export default function CategoryCard({
           salary={salary}
           onChange={onChange}
           onRemoveSub={onRemoveSub}
-          inset="px-card-x"
         />
       )}
     </article>

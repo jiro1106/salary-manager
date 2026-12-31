@@ -75,6 +75,7 @@ export default function CategoryMenu({ name, onEdit, onDelete, onToggleBreakdown
       <IconButton
         ref={triggerRef}
         label={`Options for ${name}`}
+        hint="Options"
         onClick={() => setOpen((o) => !o)}
         tone={tone}
         expanded={open}

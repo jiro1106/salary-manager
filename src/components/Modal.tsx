@@ -12,6 +12,8 @@ interface ModalProps {
   onClose: () => void;
   /** Page width, for a dialog that shows a list rather than a form. Still shrinks to the screen. */
   wide?: boolean;
+  /** Between the two and roomier, for rows of a name and its figures. */
+  medium?: boolean;
   children: ReactNode;
 }
 
@@ -34,6 +36,7 @@ export default function Modal({
   onClose,
   children,
   wide = false,
+  medium = false,
 }: ModalProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   // Read through a ref so an inline onClose does not re-run the effect,
@@ -88,7 +91,7 @@ export default function Modal({
         aria-labelledby={labelledBy}
         aria-describedby={describedBy}
         onClick={(e) => e.stopPropagation()}
-        className={`max-h-[calc(100dvh-2rem)] w-full ${wide ? "max-w-content" : "max-w-dialog"} overflow-y-auto rounded-slab border border-line bg-card px-stack py-6`}
+        className={`max-h-[calc(100dvh-2rem)] w-full ${wide ? "max-w-content" : medium ? "max-w-[680px]" : "max-w-dialog"} ${medium ? "p-9 narrow:px-5 narrow:py-6" : "px-stack py-6"} overflow-y-auto rounded-slab border border-line bg-card`}
       >
         {children}
       </div>

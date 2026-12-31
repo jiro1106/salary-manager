@@ -68,6 +68,7 @@ export default function PastPaydays({ paydays, onDelete }: PastPaydaysProps) {
                   </span>
                   <IconButton
                     label={`Delete payday ${paydayRange(p)}`}
+                    hint="Delete"
                     danger
                     onClick={(e) => {
                       // Inside <summary>: don't also toggle the row open.

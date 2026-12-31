@@ -48,6 +48,7 @@ describe.each<SplitLayout>(["cards", "table"])("category breakdown in %s", (layo
     noToggle();
     openMenu();
     fireEvent.click(screen.getByRole("menuitem", { name: "Show breakdown" }));
+    expect(screen.getByRole("dialog", { name: "Needs breakdown" })).toBeTruthy();
     expect(document.activeElement).toBe(field("Item 1: name"));
 
     type("Item 1: name", "Food");
@@ -73,10 +74,12 @@ describe.each<SplitLayout>(["cards", "table"])("category breakdown in %s", (layo
     fireEvent.click(screen.getByRole("button", { name: "Delete Gym" }));
     noToggle();
     fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+    toggle().focus(); // fireEvent.click does not move focus as a real click does.
     fireEvent.click(toggle());
     expect(field("Gym: name").value).toBe("Gym");
-    fireEvent.click(toggle());
-    expect(screen.queryByRole("group", { name: "Gym" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Done" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.activeElement).toBe(toggle());
   });
 
   it("hides from the menu and keeps the items for when it is shown again", async () => {

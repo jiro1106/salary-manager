@@ -153,7 +153,7 @@ export default function SplitBuilder({ split, salary, onSave, onBack }: SplitBui
                   />
                 </Column>
                 <Column label={"\u00a0"} className="ml-auto pr-2.5">
-                  <IconButton label={`Remove ${label}`} danger onClick={() => removeRow(row.id)}>
+                  <IconButton label={`Remove ${label}`} hint="Remove" danger onClick={() => removeRow(row.id)}>
                     <Trash2 size={16} strokeWidth={1.8} aria-hidden="true" />
                   </IconButton>
                 </Column>

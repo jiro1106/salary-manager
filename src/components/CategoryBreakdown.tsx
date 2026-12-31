@@ -1,9 +1,13 @@
-import { useRef, useState } from "react";
-import { ChevronDown, Plus, Trash2 } from "lucide-react";
+import { useId, useRef, useState } from "react";
+import type { CSSProperties } from "react";
+import { ChevronRight, Plus, Trash2 } from "lucide-react";
 import type { Category, SubCategory } from "../types";
 import { allocationGap } from "../lib/allocation";
 import { pct, peso, plural, share, uid } from "../lib/format";
+import Button from "./Button";
+import CategoryMark from "./CategoryMark";
 import IconButton from "./IconButton";
+import Modal from "./Modal";
 import NumberField from "./NumberField";
 
 interface CategoryBreakdownProps {
@@ -12,33 +16,43 @@ interface CategoryBreakdownProps {
   onChange: (patch: Partial<Category>) => void;
   /** Separate from `onChange` because it goes through the undo bar. */
   onRemoveSub: (subId: string) => void;
-  /** Side padding, which differs between a card and a table row. */
-  inset?: string;
+  /** Under a table row, which has no side padding of its own. */
+  inTable?: boolean;
 }
 
+// The dialog's columns: name, share, amount, delete. On a phone the name takes
+// a line of its own and the fields sit under it.
+const ROW = "grid grid-cols-[minmax(0,1fr)_92px_116px_24px] gap-x-4 narrow:grid-cols-[auto_auto_1fr] narrow:gap-x-3";
+
 /**
- * The dropdown that splits one category into items, each a share of that
- * category. Rendered only while `showsBreakdown`; the ⋯ menu shows and hides it.
+ * One line saying how a category is split into items, each a share of that
+ * category. It opens a dialog to edit them. Rendered only while
+ * `showsBreakdown`; the ⋯ menu shows and hides it.
  */
 export default function CategoryBreakdown({
   category: cat,
   salary,
   onChange,
   onRemoveSub,
-  inset = "",
+  inTable = false,
 }: CategoryBreakdownProps) {
   const subs = cat.subs ?? [];
   // A lone blank item is a breakdown just started from the menu.
   const isNew = subs.length === 1 && !subs[0].name && !subs[0].percent;
   const [open, setOpen] = useState(isNew);
   // The item just added, so its name field takes focus.
-  const [addedId, setAddedId] = useState(isNew ? subs[0].id : undefined);
-  const toggleRef = useRef<HTMLButtonElement>(null);
+  const [addedId, setAddedId] = useState<string>();
+  const firstNameRef = useRef<HTMLInputElement>(null);
+  const doneRef = useRef<HTMLButtonElement>(null);
+  const titleId = useId();
+  const statusId = useId();
 
   const catAmount = share(salary, cat.percent);
-  const gap = allocationGap(catAmount, subs.reduce((sum, s) => sum + (Number(s.percent) || 0), 0));
+  const assigned = subs.reduce((sum, s) => sum + (Number(s.percent) || 0), 0);
+  const gap = allocationGap(catAmount, assigned);
   const gapText = gap && (catAmount > 0 ? peso(Math.abs(gap.amount)) : `${pct(Math.abs(gap.percent))}%`);
   const isOver = gap !== null && gap.percent < 0;
+  const status = !gap ? "all assigned" : isOver ? `over by ${gapText}` : `${gapText} left to assign`;
 
   const add = () => {
     const id = uid();
@@ -49,63 +63,101 @@ export default function CategoryBreakdown({
   const update = (id: string, patch: Partial<SubCategory>) =>
     onChange({ subs: subs.map((s) => (s.id === id ? { ...s, ...patch } : s)) });
 
+  const close = () => {
+    setOpen(false);
+    setAddedId(undefined);
+  };
+
   return (
-    <div data-breakdown-open={open || undefined}>
+    <div className={`pb-1 ${inTable ? "" : "px-card-x"}`}>
       <button
-        ref={toggleRef}
         type="button"
-        aria-expanded={open}
-        onClick={() => setOpen(!open)}
+        aria-haspopup="dialog"
+        onClick={() => setOpen(true)}
         className={[
-          "flex min-h-hit w-full items-center gap-3 rounded-control py-2 text-left font-display text-meta",
+          "flex min-h-hit w-full items-center gap-2.5 rounded-control py-2 text-left font-display text-meta",
           "transition-colors duration-fast ease-paper",
           isOver ? "text-over" : "text-ink-soft hover:text-ink",
-          inset,
         ].join(" ")}
       >
+        {/* As wide as a table row's category mark, so the text starts under the name. */}
+        <span aria-hidden="true" className="grid w-[22px] flex-none place-items-center">
+          <ChevronRight size={16} strokeWidth={2} />
+        </span>
         <span>
           <span className="sr-only">{cat.name}: </span>
-          {plural(subs.length, "item")} ·{" "}
-          {!gap ? "all assigned" : isOver ? `over by ${gapText}` : `${gapText} left to assign`}
+          {plural(subs.length, "item")} · {status}
         </span>
-        <ChevronDown
-          size={16}
-          strokeWidth={2}
-          aria-hidden="true"
-          className={`ml-auto shrink-0 transition-transform duration-mid ease-paper ${open ? "rotate-180" : ""}`}
-        />
       </button>
 
       {open && (
-        <div className={`animate-[nala-reveal_200ms_var(--ease)_both] border-t border-line pb-3 pt-1 ${inset}`}>
-          {subs.map((sub, i) => {
-            const label = sub.name.trim() || `Item ${i + 1}`;
-            return (
+        <Modal role="dialog" labelledBy={titleId} describedBy={statusId} initialFocus={firstNameRef} onClose={close} medium>
+          <div className="flex items-center gap-3">
+            <CategoryMark icon={cat.icon} color={cat.color} />
+            <h2 id={titleId} className="min-w-0 font-display text-title font-bold text-ink [overflow-wrap:anywhere]">
+              {cat.name} breakdown
+            </h2>
+          </div>
+          <p className="mt-3 text-meta text-ink-soft">
+            {catAmount > 0
+              ? "Type a share or an amount for each item. The other fills in for you."
+              : `Type each item's share of ${cat.name}. Amounts need a salary first.`}
+          </p>
+
+          <div className="mt-7">
+            <div id={statusId} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-meta tabular-nums">
+              <span className="text-ink-soft">
+                {catAmount > 0 ? `${peso(share(catAmount, assigned))} of ${peso(catAmount)}` : `${pct(assigned)}% of 100%`}
+              </span>
+              <span className={`font-bold ${isOver ? "text-over" : "text-ink"}`}>{status}</span>
+            </div>
+            <div aria-hidden="true" className="mt-2.5 h-3 overflow-hidden rounded-full bg-sunk">
               <div
-                key={sub.id}
-                role="group"
-                aria-label={label}
-                // The name keeps at least 12ch; on a tighter card the fields wrap below it.
-                className="flex flex-wrap items-center gap-x-2.5 gap-y-1 py-2 [&+&]:border-t [&+&]:border-line-soft"
-              >
-                <input
-                  type="text"
-                  autoComplete="off"
-                  autoFocus={sub.id === addedId}
-                  aria-label={`${label}: name`}
-                  placeholder="Item name"
-                  value={sub.name}
-                  onChange={(event) => update(sub.id, { name: event.target.value })}
-                  className="-mx-2 min-w-[12ch] flex-1 text-ellipsis rounded-control bg-transparent px-2 py-1 text-ui text-ink placeholder:text-ink-soft hover:bg-wash-ink"
-                />
-                <div className="flex items-center gap-2.5">
+                className={`h-full origin-left transition-transform duration-mid ease-paper ${isOver ? "bg-spent" : "bg-cat"}`}
+                style={{ "--c": cat.color, transform: `scaleX(${Math.min(assigned / 100, 1)})` } as CSSProperties}
+              />
+            </div>
+          </div>
+
+          {/* Hidden from screen readers: every field already carries its full label. */}
+          <div aria-hidden="true" className={`${ROW} mt-8 text-meta font-semibold text-ink-soft narrow:hidden`}>
+            <span>Item</span>
+            <span>Share</span>
+            <span>Amount</span>
+          </div>
+
+          <div className="mt-1 narrow:mt-5">
+            {subs.map((sub, i) => {
+              const label = sub.name.trim() || `Item ${i + 1}`;
+              return (
+                <div
+                  key={sub.id}
+                  role="group"
+                  aria-label={label}
+                  className={`group/item ${ROW} items-center gap-y-2 py-2.5`}
+                >
+                  <input
+                    ref={i === 0 ? firstNameRef : undefined}
+                    type="text"
+                    autoComplete="off"
+                    autoFocus={sub.id === addedId}
+                    aria-label={`${label}: name`}
+                    placeholder="Item name"
+                    value={sub.name}
+                    onChange={(event) => update(sub.id, { name: event.target.value })}
+                    className={[
+                      // Same height and boundary as the number fields beside it.
+                      "w-full min-w-0 narrow:col-span-full text-ellipsis rounded-control bg-sunk px-3.5 py-2 text-meta text-ink shadow-field",
+                      "placeholder:text-ink-soft group-focus-within/item:font-bold",
+                    ].join(" ")}
+                  />
                   <NumberField
                     value={sub.percent}
                     onChange={(percent) => update(sub.id, { percent })}
                     label={`${label}: share of ${cat.name}`}
                     unit="%"
                     tone="sunk"
-                    width="w-[5ch]"
+                    width="w-[5ch] narrow:w-[4ch]"
                   />
                   <NumberField
                     value={share(catAmount, sub.percent)}
@@ -113,33 +165,41 @@ export default function CategoryBreakdown({
                     label={`${label}: amount of ${cat.name}`}
                     unit="₱"
                     tone="sunk"
-                    width="w-[7ch]"
+                    width="w-[8ch] narrow:w-[7ch]"
                     disabled={catAmount <= 0}
                   />
                   <IconButton
                     label={`Delete ${label}`}
+                    hint="Delete"
                     danger
+                    className="justify-self-end"
                     onClick={() => {
                       onRemoveSub(sub.id);
-                      // The pressed button is about to unmount, which would drop focus to the page.
-                      toggleRef.current?.focus();
+                      // The pressed button is about to unmount, which would drop focus out of the dialog.
+                      doneRef.current?.focus();
                     }}
                   >
                     <Trash2 size={15} strokeWidth={1.8} aria-hidden="true" />
                   </IconButton>
                 </div>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
+
           <button
             type="button"
             onClick={add}
-            className="inline-flex min-h-hit items-center gap-1.5 rounded-control font-display text-meta font-extrabold text-action-edge hover:underline hover:underline-offset-[3px]"
+            className="mt-2 inline-flex min-h-hit items-center gap-1.5 rounded-control font-display text-meta font-extrabold text-action-edge hover:underline hover:underline-offset-[3px]"
           >
             <Plus size={15} strokeWidth={2.4} aria-hidden="true" />
             Add an item
           </button>
-        </div>
+
+          <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
+            <p className="text-meta text-ink-soft">Changes save as you type.</p>
+            <Button ref={doneRef} small onClick={close}>Done</Button>
+          </div>
+        </Modal>
       )}
     </div>
   );

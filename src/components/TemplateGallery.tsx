@@ -140,10 +140,10 @@ export default function TemplateGallery({
                 {isSaved && (
                   // gap-5 cancels the buttons' pull-back, so their 44px targets do not overlap.
                   <div className="flex flex-none gap-5">
-                    <IconButton label={`Edit ${t.name}`} onClick={() => setBuilding(t)}>
+                    <IconButton label={`Edit ${t.name}`} hint="Edit" onClick={() => setBuilding(t)}>
                       <Pencil size={16} strokeWidth={1.8} aria-hidden="true" />
                     </IconButton>
-                    <IconButton label={`Delete ${t.name}`} danger onClick={() => setDeleting(t)}>
+                    <IconButton label={`Delete ${t.name}`} hint="Delete" danger onClick={() => setDeleting(t)}>
                       <Trash2 size={16} strokeWidth={1.8} aria-hidden="true" />
                     </IconButton>
                   </div>

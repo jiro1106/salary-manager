@@ -122,6 +122,7 @@ export default function CategoryTable(props: CategoryListProps) {
                         salary={salary}
                         onChange={(patch) => onChangeCategory(cat.id, patch)}
                         onRemoveSub={(subId) => onRemoveSub(cat.id, subId)}
+                        inTable
                       />
                     </td>
                     <td colSpan={2} className="narrow:hidden" />

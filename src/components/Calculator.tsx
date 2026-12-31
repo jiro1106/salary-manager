@@ -124,7 +124,7 @@ export default function Calculator({ onClose }: { onClose: () => void }) {
         <h2 id={titleId} ref={titleRef} tabIndex={-1} className="font-display text-title font-bold text-ink outline-none">
           Calculator
         </h2>
-        <IconButton label="Close calculator" onClick={onClose}>
+        <IconButton label="Close calculator" hint="Close" onClick={onClose}>
           <X size={18} strokeWidth={2} aria-hidden="true" />
         </IconButton>
       </div>
@@ -150,6 +150,7 @@ export default function Calculator({ onClose }: { onClose: () => void }) {
               // AC erases the sum, so it wears the red every erasing button uses.
               variant={operator ? "primary" : key === "C" ? "danger" : "alt"}
               aria-label={SPOKEN[key]}
+              data-hint={key === "⌫" ? "Backspace" : undefined}
               onClick={() => tap(key)}
               className={[
                 // `!` because these override Button's fixed height and padding.

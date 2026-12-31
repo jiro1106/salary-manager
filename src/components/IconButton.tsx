@@ -3,6 +3,8 @@ import type { MouseEvent, ReactNode } from "react";
 
 interface IconButtonProps {
   label: string;
+  /** The word or two shown on hover, when the label is longer than that. */
+  hint?: string;
   onClick: (event: MouseEvent<HTMLButtonElement>) => void;
   /** Sitting on card, or on a category's own colour. */
   tone?: "card" | "colour";
@@ -29,7 +31,7 @@ interface IconButtonProps {
  * ring and the wash agree on where the control is.
  */
 const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton(
-  { label, onClick, tone = "card", danger = false, className = "", expanded, children },
+  { label, hint = label, onClick, tone = "card", danger = false, className = "", expanded, children },
   ref,
 ) {
   // Full-opacity ink on colour: 80% measures 2.9:1 and fails the non-text
@@ -56,7 +58,7 @@ const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconB
       aria-label={label}
       aria-haspopup={expanded === undefined ? undefined : "menu"}
       aria-expanded={expanded}
-      title={label}
+      data-hint={hint}
       className={[
         "group/icon inline-grid place-items-center min-w-hit min-h-hit -m-2.5",
         "shrink-0 rounded-control transition-colors duration-fast ease-paper",

@@ -225,6 +225,7 @@ export default function PaydayHeader({
           {editing && rawValue !== "" && (
             <IconButton
               label="Clear salary amount"
+              hint="Clear"
               onClick={clearSalary}
               className="ml-3 self-center"
             >

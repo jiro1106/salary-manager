@@ -35,6 +35,7 @@ export default function CategoryActions({ category: cat, salary, onChange, onRem
               ? `Unlock ${cat.name}, fixed at ${peso(cat.fixed!)}`
               : `Lock ${cat.name} at ${peso(amount)} every payday`
           }
+          hint={locked ? "Unlock amount" : "Lock amount"}
           // Unlocking keeps the share it had, so nothing moves until the next edit.
           onClick={() => onChange(locked ? { fixed: undefined, percent: cat.percent } : { fixed: amount })}
           tone={tone}

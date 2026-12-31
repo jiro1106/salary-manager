@@ -50,9 +50,7 @@ export default function CategoryList({
   onAddCategory,
 }: CategoryListProps) {
   return (
-    // Cards share a row's height until one is broken down, so its neighbours
-    // don't stretch to match the open list.
-    <div className="mt-stack grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-gutter has-[[data-breakdown-open]]:items-start">
+    <div className="mt-stack grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-gutter">
       {categories.length === 0 ? (
         // Nothing to split yet: one full-width invitation rather than a
         // bare dashed tile stranded in a column.
