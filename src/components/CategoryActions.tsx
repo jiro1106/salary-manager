@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Lock, LockOpen } from "lucide-react";
 import type { Category } from "../types";
-import { peso, share } from "../lib/format";
+import { showsBreakdown } from "../lib/allocation";
+import { peso, plural, share, uid } from "../lib/format";
 import CategoryDialog from "./CategoryDialog";
 import CategoryMenu from "./CategoryMenu";
 import ConfirmDialog from "./ConfirmDialog";
@@ -21,6 +22,7 @@ export default function CategoryActions({ category: cat, salary, onChange, onRem
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const locked = cat.fixed != null;
+  const breakdownShown = showsBreakdown(cat);
   const amount = share(salary, cat.percent);
 
   return (
@@ -49,6 +51,14 @@ export default function CategoryActions({ category: cat, salary, onChange, onRem
         name={cat.name}
         onEdit={() => setEditOpen(true)}
         onDelete={() => setConfirmOpen(true)}
+        breakdownShown={breakdownShown}
+        // Hiding keeps the items. Showing starts a first one if there are none.
+        onToggleBreakdown={() =>
+          onChange({
+            subsHidden: breakdownShown,
+            ...(!cat.subs?.length && { subs: [{ id: uid(), name: "", percent: 0 }] }),
+          })
+        }
         tone={tone}
       />
 
@@ -62,7 +72,7 @@ export default function CategoryActions({ category: cat, salary, onChange, onRem
 
       <ConfirmDialog
         open={confirmOpen}
-        title={`Delete "${cat.name}"?`}
+        title={`Delete "${cat.name}"${cat.subs?.length ? ` and its ${plural(cat.subs.length, "item")}` : ""}?`}
         // The dialog survives undo because the two answer different
         // questions: it names what is about to go (a card, and everything
         // filed under it), and the undo bar catches the reader who said

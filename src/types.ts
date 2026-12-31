@@ -1,5 +1,13 @@
 import type { Template } from "./lib/templates";
 
+/** One item of a category's breakdown. */
+export interface SubCategory {
+  id: string;
+  name: string;
+  /** Share of the category, not of the payday. */
+  percent: number;
+}
+
 export interface Category {
   id: string;
   name: string;
@@ -16,6 +24,10 @@ export interface Category {
   percent: number;
   /** Set when the category is locked: its amount in pesos, whatever the payday. */
   fixed?: number;
+  /** The category broken down into items, if the user chose to. */
+  subs?: SubCategory[];
+  /** The breakdown is hidden. Its items are kept for when it is shown again. */
+  subsHidden?: boolean;
 }
 
 export interface Expense {

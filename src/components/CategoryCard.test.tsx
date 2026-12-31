@@ -12,7 +12,7 @@ const renderCard = () => {
   const onChange = vi.fn();
   const onRemove = vi.fn();
   render(
-    <CategoryCard category={needs} salary={1000} spent={0} onChange={onChange} onRemove={onRemove} />,
+    <CategoryCard category={needs} salary={1000} spent={0} onChange={onChange} onRemove={onRemove} onRemoveSub={() => {}} />,
   );
   return { onChange, onRemove };
 };
@@ -51,7 +51,7 @@ describe("CategoryCard menu", () => {
 describe("CategoryCard money", () => {
   const renderWith = (spent: number) =>
     render(
-      <CategoryCard category={needs} salary={500} spent={spent} onChange={() => {}} onRemove={() => {}} />,
+      <CategoryCard category={needs} salary={500} spent={spent} onChange={() => {}} onRemove={() => {}} onRemoveSub={() => {}} />,
     );
 
   it("labels what is left and puts spent against the budget", () => {
@@ -65,13 +65,13 @@ describe("CategoryCard money", () => {
 
   it("converts a peso allotment to a percent of the salary", () => {
     const onChange = vi.fn();
-    render(<CategoryCard category={needs} salary={1000} spent={0} onChange={onChange} onRemove={() => {}} />);
+    render(<CategoryCard category={needs} salary={1000} spent={0} onChange={onChange} onRemove={() => {}} onRemoveSub={() => {}} />);
     fireEvent.change(screen.getByRole("textbox", { name: "Needs: amount of this payday" }), { target: { value: "333" } });
     expect(onChange).toHaveBeenLastCalledWith({ percent: 33.3 });
   });
 
   it("turns the peso field off without a salary", () => {
-    render(<CategoryCard category={needs} salary={0} spent={0} onChange={() => {}} onRemove={() => {}} />);
+    render(<CategoryCard category={needs} salary={0} spent={0} onChange={() => {}} onRemove={() => {}} onRemoveSub={() => {}} />);
     expect((screen.getByRole("textbox", { name: "Needs: amount, set a salary first" }) as HTMLInputElement).disabled).toBe(true);
   });
 

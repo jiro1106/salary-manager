@@ -7,7 +7,7 @@ const expense = {
 };
 const full = {
   salary: 1000,
-  categories: [{ ...category, fixed: 1000 }],
+  categories: [{ ...category, fixed: 1000, subs: [{ id: "gym", name: "Gym", percent: 10 }], subsHidden: true }],
   expenses: [expense],
   startedAt: "2026-09-30T12:00:00Z",
   pastPaydays: [{
@@ -42,6 +42,7 @@ describe("parseBackup", () => {
     ["a salary that isn't a number", { ...full, salary: "1000" }],
     ["a null category", { ...full, categories: [null] }],
     ["a color carrying other CSS", { ...full, categories: [{ ...category, color: "red), url(https://example.com/x" }] }],
+    ["a breakdown item without a name", { ...full, categories: [{ ...category, subs: [{ id: "gym", percent: 10 }] }] }],
     ["an unreadable expense date", { ...full, expenses: [{ ...expense, created_at: "soon" }] }],
     ["a past payday without expenses", { ...full, pastPaydays: [{ ...full.pastPaydays[0], expenses: undefined }] }],
     ["a saved split without categories", { ...full, savedSplits: [{ id: "s", name: "Mine", description: "" }] }],

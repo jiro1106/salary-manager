@@ -1,9 +1,11 @@
 import type { CSSProperties } from "react";
 import { Category } from "../types";
+import { showsBreakdown } from "../lib/allocation";
 import { peso, share } from "../lib/format";
 import { iconOf } from "../lib/icons";
 import { PesoField, PercentField } from "./AllotmentFields";
 import CategoryActions from "./CategoryActions";
+import CategoryBreakdown from "./CategoryBreakdown";
 
 interface CategoryCardProps {
   category: Category;
@@ -11,6 +13,7 @@ interface CategoryCardProps {
   spent: number;
   onChange: (patch: Partial<Category>) => void;
   onRemove: () => void;
+  onRemoveSub: (subId: string) => void;
 }
 
 export default function CategoryCard({
@@ -19,9 +22,11 @@ export default function CategoryCard({
   spent,
   onChange,
   onRemove,
+  onRemoveSub,
 }: CategoryCardProps) {
   const Icon = iconOf(cat.icon);
   const catAmount = share(salary, cat.percent);
+  const hasBreakdown = showsBreakdown(cat);
 
   // What is left of this category's budget after its expenses.
   const left = catAmount - spent;
@@ -43,10 +48,10 @@ export default function CategoryCard({
       // The data owns the colour; components never name an ink.
       style={{ "--c": cat.color } as CSSProperties}
     >
-      {/* The category's own ink, filling the card. It carries its own
+      {/* The category's own ink, filling the head of the card. It carries its own
           radius rather than being clipped by the card, because
           overflow-hidden would cut the focus ring off the menu button. */}
-      <div className="flex-1 rounded-slab bg-cat px-card-x pb-[18px] pt-5 text-on-color">
+      <div className={`flex-1 bg-cat px-card-x pb-[18px] pt-5 text-on-color ${hasBreakdown ? "rounded-t-slab" : "rounded-slab"}`}>
         <div className="flex items-center gap-[11px]">
           <span
             aria-hidden="true"
@@ -118,6 +123,15 @@ export default function CategoryCard({
           </span>
         </div>
       </div>
+      {hasBreakdown && (
+        <CategoryBreakdown
+          category={cat}
+          salary={salary}
+          onChange={onChange}
+          onRemoveSub={onRemoveSub}
+          inset="px-card-x"
+        />
+      )}
     </article>
   );
 }

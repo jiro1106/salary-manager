@@ -13,6 +13,9 @@ const optional = (v: unknown, test: (value: unknown) => boolean): boolean => v =
 // Hex only: the color goes into a CSS gradient, where other text could load a URL.
 const isColor = (v: unknown): boolean => typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v);
 
+const isSub = (v: unknown): boolean =>
+  isObject(v) && hasStrings(v, "id", "name") && Number.isFinite(Number(v.percent));
+
 // A template's categories have no id, so the id is checked separately.
 // Percent is coerced everywhere it is read, so a blank one is allowed here.
 const isCategoryDef = (v: unknown): boolean =>
@@ -20,7 +23,9 @@ const isCategoryDef = (v: unknown): boolean =>
   hasStrings(v, "name", "icon") &&
   isColor(v.color) &&
   Number.isFinite(Number(v.percent)) &&
-  optional(v.fixed, isNumber);
+  optional(v.fixed, isNumber) &&
+  optional(v.subs, (list) => isListOf(list, isSub)) &&
+  optional(v.subsHidden, (hidden) => typeof hidden === "boolean");
 
 const isCategory = (v: unknown): boolean => isObject(v) && hasStrings(v, "id") && isCategoryDef(v);
 

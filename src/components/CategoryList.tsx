@@ -9,6 +9,7 @@ export interface CategoryListProps {
   spent: Record<string, number>;
   onChangeCategory: (id: string, patch: Partial<Category>) => void;
   onRemoveCategory: (id: string) => void;
+  onRemoveSub: (categoryId: string, subId: string) => void;
   onAddCategory: () => void;
 }
 
@@ -45,10 +46,13 @@ export default function CategoryList({
   spent,
   onChangeCategory,
   onRemoveCategory,
+  onRemoveSub,
   onAddCategory,
 }: CategoryListProps) {
   return (
-    <div className="mt-stack grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-gutter">
+    // Cards share a row's height until one is broken down, so its neighbours
+    // don't stretch to match the open list.
+    <div className="mt-stack grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-gutter has-[[data-breakdown-open]]:items-start">
       {categories.length === 0 ? (
         // Nothing to split yet: one full-width invitation rather than a
         // bare dashed tile stranded in a column.
@@ -63,6 +67,7 @@ export default function CategoryList({
               spent={spent[cat.id] ?? 0}
               onChange={(patch) => onChangeCategory(cat.id, patch)}
               onRemove={() => onRemoveCategory(cat.id)}
+              onRemoveSub={(subId) => onRemoveSub(cat.id, subId)}
             />
           ))}
           <AddCategoryTile onClick={onAddCategory} />

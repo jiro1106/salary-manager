@@ -25,3 +25,7 @@ export const applyFixed = (categories: Category[], salary: number): Category[] =
   salary > 0
     ? categories.map((c) => (c.fixed == null ? c : { ...c, percent: (c.fixed * 100) / salary }))
     : categories;
+
+/** Whether a category's breakdown is on show: it has items and they aren't hidden. */
+export const showsBreakdown = (category: Category): boolean =>
+  !!category.subs?.length && !category.subsHidden;

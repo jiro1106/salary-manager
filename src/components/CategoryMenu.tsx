@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
-import { MoreHorizontal, Pencil, Trash2 } from "lucide-react";
+import { ListTree, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import IconButton from "./IconButton";
 
 interface CategoryMenuProps {
@@ -8,17 +8,20 @@ interface CategoryMenuProps {
   name: string;
   onEdit: () => void;
   onDelete: () => void;
+  /** Shows or hides the breakdown. Left out where there is none to show. */
+  onToggleBreakdown?: () => void;
+  breakdownShown?: boolean;
   /** Sitting on a category's own colour (default), or on card. */
   tone?: "card" | "colour";
 }
 
 /**
- * The category head's one control: a ⋯ that opens Edit and Delete, so the
+ * The category head's one control: a ⋯ that opens its actions, so the
  * head carries a single mark on colour instead of two. Keyboard follows
  * the ARIA menu pattern: focus lands on the first item, arrows move,
  * Escape returns to the button.
  */
-export default function CategoryMenu({ name, onEdit, onDelete, tone = "colour" }: CategoryMenuProps) {
+export default function CategoryMenu({ name, onEdit, onDelete, onToggleBreakdown, breakdownShown, tone = "colour" }: CategoryMenuProps) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -85,7 +88,7 @@ export default function CategoryMenu({ name, onEdit, onDelete, tone = "colour" }
           aria-label={`Options for ${name}`}
           onKeyDown={onKeyDown}
           className={[
-            "absolute right-0 top-full z-20 mt-2 w-40",
+            "absolute right-0 top-full z-20 mt-2 w-44",
             "rounded-slab border border-line bg-card p-1.5",
             "animate-[nala-reveal_200ms_var(--ease)_both]",
           ].join(" ")}
@@ -100,8 +103,20 @@ export default function CategoryMenu({ name, onEdit, onDelete, tone = "colour" }
             <Pencil size={14} strokeWidth={1.8} aria-hidden="true" />
             Edit
           </button>
+          {onToggleBreakdown && (
+            <button
+              ref={(el) => (itemRefs.current[1] = el)}
+              type="button"
+              role="menuitem"
+              onClick={() => choose(onToggleBreakdown)}
+              className={`${item} text-ink hover:bg-wash-ink focus-visible:bg-wash-ink`}
+            >
+              <ListTree size={14} strokeWidth={1.8} aria-hidden="true" />
+              {breakdownShown ? "Hide breakdown" : "Show breakdown"}
+            </button>
+          )}
           <button
-            ref={(el) => (itemRefs.current[1] = el)}
+            ref={(el) => (itemRefs.current[2] = el)}
             type="button"
             role="menuitem"
             onClick={() => choose(onDelete)}

@@ -70,8 +70,8 @@ export default function App() {
   // write is not a browser to reassure anyone about.
   const [storageBlocked, setStorageBlocked] = useState(false);
   // The last destructive edit to the split, and what it produced. Deleting
-  // a category and applying a template are the two acts here that throw
-  // work away. A dialog alone asks the reader
+  // a category, deleting one of its items and applying a template are the
+  // three acts here that throw work away. A dialog alone asks the reader
   // to be certain in advance instead of letting them find out.
   //
   // `next` is kept so the offer can expire on its own: it is the exact
@@ -192,6 +192,14 @@ export default function App() {
     replaceCategories(
       categories.filter((c) => c.id !== id),
       `Deleted "${gone?.name ?? "category"}"`,
+    );
+  };
+
+  const removeSub = (catId: string, subId: string) => {
+    const gone = categories.find((c) => c.id === catId)?.subs?.find((s) => s.id === subId);
+    replaceCategories(
+      categories.map((c) => (c.id === catId ? { ...c, subs: c.subs?.filter((s) => s.id !== subId) } : c)),
+      `Deleted "${gone?.name.trim() || "item"}"`,
     );
   };
 
@@ -482,6 +490,7 @@ export default function App() {
                 spent={spentByCategory(expenses)}
                 onChangeCategory={updateCategory}
                 onRemoveCategory={removeCategory}
+                onRemoveSub={removeSub}
                 onAddCategory={addCategory}
               />
             </>

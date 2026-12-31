@@ -1,8 +1,11 @@
+import { Fragment } from "react";
 import { Plus } from "lucide-react";
+import { showsBreakdown } from "../lib/allocation";
 import { peso, pct, share } from "../lib/format";
 import { PesoField, PercentField } from "./AllotmentFields";
 import Button from "./Button";
 import CategoryActions from "./CategoryActions";
+import CategoryBreakdown from "./CategoryBreakdown";
 import CategoryList, { CategoryListProps } from "./CategoryList";
 import CategoryMark from "./CategoryMark";
 
@@ -26,7 +29,7 @@ function Balance({ left, suffix = "", className }: { left: number; suffix?: stri
 
 /** The split as rows, for comparing categories. Same props as the cards. */
 export default function CategoryTable(props: CategoryListProps) {
-  const { categories, salary, spent, onChangeCategory, onRemoveCategory, onAddCategory } = props;
+  const { categories, salary, spent, onChangeCategory, onRemoveCategory, onRemoveSub, onAddCategory } = props;
 
   // No rows, no table: the cards' own empty state already says it.
   if (categories.length === 0) return <CategoryList {...props} />;
@@ -54,59 +57,77 @@ export default function CategoryTable(props: CategoryListProps) {
         </thead>
         <tbody>
           {categories.map((cat) => {
+            const hasBreakdown = showsBreakdown(cat);
             const catSpent = spent[cat.id] ?? 0;
             const left = share(salary, cat.percent) - catSpent;
             const setPercent = (percent: number) => onChangeCategory(cat.id, { percent });
 
             return (
-              <tr key={cat.id} className="border-b border-line">
-                <th scope="row" className={`${CELL} pl-0 text-left`}>
-                  <span className="flex items-center gap-2.5 narrow:gap-1.5">
-                    <CategoryMark icon={cat.icon} color={cat.color} small />
-                    <span title={cat.name} className="min-w-0 truncate text-ui font-bold narrow:text-meta">
-                      {cat.name}
+              <Fragment key={cat.id}>
+                <tr className={hasBreakdown ? "" : "border-b border-line"}>
+                  <th scope="row" className={`${CELL} pl-0 text-left`}>
+                    <span className="flex items-center gap-2.5 narrow:gap-1.5">
+                      <CategoryMark icon={cat.icon} color={cat.color} small />
+                      <span title={cat.name} className="min-w-0 truncate text-ui font-bold narrow:text-meta">
+                        {cat.name}
+                      </span>
                     </span>
-                  </span>
-                  <Balance left={left} suffix=" left" className="mt-1 hidden narrow:block" />
-                </th>
-                <td className={`${CELL} ${NUM}`}>
-                  <PercentField
-                    name={cat.name}
-                    percent={cat.percent}
-                    locked={cat.fixed != null}
-                    onChange={setPercent}
-                    tone="sunk"
-                    width="w-[5ch] narrow:w-[4ch]"
-                  />
-                </td>
-                <td className={`${CELL} ${NUM}`}>
-                  <PesoField
-                    name={cat.name}
-                    percent={cat.percent}
-                    locked={cat.fixed != null}
-                    salary={salary}
-                    onChange={setPercent}
-                    tone="sunk"
-                    width="w-[9ch] narrow:w-[6ch]"
-                  />
-                </td>
-                <td className={`${CELL} ${NUM} ${FIGURE} narrow:hidden`}>{peso(catSpent)}</td>
-                <td className={`${CELL} ${NUM} narrow:hidden`}>
-                  <Balance left={left} className="block" />
-                </td>
-                <td className={`${CELL} pl-0`}>
-                  {/* Stacked on a phone: side by side would take the name's room. */}
-                  <div className="flex items-center justify-end gap-3 narrow:flex-col narrow:items-end narrow:gap-5">
-                    <CategoryActions
-                      category={cat}
-                      salary={salary}
-                      onChange={(patch) => onChangeCategory(cat.id, patch)}
-                      onRemove={() => onRemoveCategory(cat.id)}
-                      tone="card"
+                    <Balance left={left} suffix=" left" className="mt-1 hidden narrow:block" />
+                  </th>
+                  <td className={`${CELL} ${NUM}`}>
+                    <PercentField
+                      name={cat.name}
+                      percent={cat.percent}
+                      locked={cat.fixed != null}
+                      onChange={setPercent}
+                      tone="sunk"
+                      width="w-[5ch] narrow:w-[4ch]"
                     />
-                  </div>
-                </td>
-              </tr>
+                  </td>
+                  <td className={`${CELL} ${NUM}`}>
+                    <PesoField
+                      name={cat.name}
+                      percent={cat.percent}
+                      locked={cat.fixed != null}
+                      salary={salary}
+                      onChange={setPercent}
+                      tone="sunk"
+                      width="w-[9ch] narrow:w-[6ch]"
+                    />
+                  </td>
+                  <td className={`${CELL} ${NUM} ${FIGURE} narrow:hidden`}>{peso(catSpent)}</td>
+                  <td className={`${CELL} ${NUM} narrow:hidden`}>
+                    <Balance left={left} className="block" />
+                  </td>
+                  <td className={`${CELL} pl-0`}>
+                    {/* Stacked on a phone: side by side would take the name's room. */}
+                    <div className="flex items-center justify-end gap-3 narrow:flex-col narrow:items-end narrow:gap-5">
+                      <CategoryActions
+                        category={cat}
+                        salary={salary}
+                        onChange={(patch) => onChangeCategory(cat.id, patch)}
+                        onRemove={() => onRemoveCategory(cat.id)}
+                        tone="card"
+                      />
+                    </div>
+                  </td>
+                </tr>
+                {hasBreakdown && (
+                  <tr className="border-b border-line">
+                    {/* Four columns is every one a phone shows; spanning the
+                        hidden two there would add empty columns. */}
+                    <td colSpan={4} className="p-0">
+                      <CategoryBreakdown
+                        category={cat}
+                        salary={salary}
+                        onChange={(patch) => onChangeCategory(cat.id, patch)}
+                        onRemoveSub={(subId) => onRemoveSub(cat.id, subId)}
+                      />
+                    </td>
+                    <td colSpan={2} className="narrow:hidden" />
+                  </tr>
+                )}
+              </Fragment>
             );
           })}
         </tbody>
