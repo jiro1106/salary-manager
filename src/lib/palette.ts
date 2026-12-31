@@ -31,3 +31,11 @@ export const AQUA = CATEGORY_COLORS[3];
 export const nextColor = (used: string[]): string =>
   CATEGORY_COLORS.find((c) => !used.includes(c)) ??
   CATEGORY_COLORS[used.length % CATEGORY_COLORS.length];
+
+/**
+ * The CSS value that draws a category colour. A theme can stand its own
+ * shade in for a palette colour by declaring `--cat-<hex>` in index.css;
+ * otherwise the saved colour shows, softened by the theme's --cat-mix.
+ */
+export const inkOf = (color: string): string =>
+  `var(--cat-${color.slice(1).toLowerCase()}, color-mix(in srgb, ${color} var(--cat-mix), white))`;

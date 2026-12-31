@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import type { Category } from "../types";
 import { pct, pesoRound, share } from "../lib/format";
+import { inkOf } from "../lib/palette";
 
 interface CutDialProps {
   segments: Category[];
@@ -41,9 +42,7 @@ function buildSlices(segments: Category[]): Slice[] {
     if (cursor >= 100) break; // over-allocated: the ring stays closed
     const end = Math.min(cursor + (Number(seg.percent) || 0), 100);
     if (end > cursor) {
-      // Same mix as the `cat` utility, so a wedge matches its card.
-      const color = `color-mix(in srgb, ${seg.color} var(--cat-mix), white)`;
-      slices.push({ key: seg.id, from: cursor, to: end, color });
+      slices.push({ key: seg.id, from: cursor, to: end, color: inkOf(seg.color) });
     }
     cursor = end;
   }

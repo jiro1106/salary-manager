@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { CSSProperties } from "react";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { pct } from "../lib/format";
+import { inkOf } from "../lib/palette";
 import { TEMPLATES, Template } from "../lib/templates";
 import Button from "./Button";
 import CategoryMark from "./CategoryMark";
@@ -123,7 +124,7 @@ export default function TemplateGallery({
                   <i
                     key={i}
                     style={
-                      { "--c": c.color, flexGrow: c.percent } as CSSProperties
+                      { "--c": inkOf(c.color), flexGrow: c.percent } as CSSProperties
                     }
                     className="basis-0 bg-cat"
                   />

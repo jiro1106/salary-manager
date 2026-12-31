@@ -4,6 +4,7 @@ import { ChevronRight, Plus, Trash2 } from "lucide-react";
 import type { Category, SubCategory } from "../types";
 import { allocationGap } from "../lib/allocation";
 import { pct, peso, plural, share, uid } from "../lib/format";
+import { inkOf } from "../lib/palette";
 import Button from "./Button";
 import CategoryMark from "./CategoryMark";
 import IconButton from "./IconButton";
@@ -114,7 +115,7 @@ export default function CategoryBreakdown({
             <div aria-hidden="true" className="mt-2.5 h-3 overflow-hidden rounded-full bg-sunk">
               <div
                 className={`h-full origin-left transition-transform duration-mid ease-paper ${isOver ? "bg-spent" : "bg-cat"}`}
-                style={{ "--c": cat.color, transform: `scaleX(${Math.min(assigned / 100, 1)})` } as CSSProperties}
+                style={{ "--c": inkOf(cat.color), transform: `scaleX(${Math.min(assigned / 100, 1)})` } as CSSProperties}
               />
             </div>
           </div>

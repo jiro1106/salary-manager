@@ -3,6 +3,7 @@ import { Category } from "../types";
 import { showsBreakdown } from "../lib/allocation";
 import { peso, share } from "../lib/format";
 import { iconOf } from "../lib/icons";
+import { inkOf } from "../lib/palette";
 import { PesoField, PercentField } from "./AllotmentFields";
 import CategoryActions from "./CategoryActions";
 import CategoryBreakdown from "./CategoryBreakdown";
@@ -46,16 +47,18 @@ export default function CategoryCard({
         "has-[[aria-haspopup=menu][aria-expanded=true]]:z-10",
       ].join(" ")}
       // The data owns the colour; components never name an ink.
-      style={{ "--c": cat.color } as CSSProperties}
+      style={{ "--c": inkOf(cat.color) } as CSSProperties}
     >
       {/* The category's own ink, filling the head of the card. It carries its own
           radius rather than being clipped by the card, because
           overflow-hidden would cut the focus ring off the menu button. */}
-      <div className={`flex-1 bg-cat px-card-x pb-[18px] pt-5 text-on-color ${hasBreakdown ? "rounded-t-slab" : "rounded-slab"}`}>
-        <div className="flex items-center gap-[11px]">
+      <div className={`flex-1 bg-cat px-card-x pb-[18px] pt-5 text-on-color pink:bg-card pink:pt-0 ${hasBreakdown ? "rounded-t-slab" : "rounded-slab"}`}>
+        {/* In Pink the colour is a gingham strip behind this row only, and the
+            icon and name sit on white so the checks never run under them. */}
+        <div className="flex items-center gap-[11px] pink:-mx-card-x pink:rounded-t-slab pink:bg-cat pink:bg-gingham pink:px-card-x pink:py-[18px]">
           <span
             aria-hidden="true"
-            className="grid h-[34px] w-[34px] flex-none place-items-center rounded-control bg-white/25"
+            className="grid h-[34px] w-[34px] flex-none place-items-center rounded-control bg-white/25 pink:bg-card"
           >
             <Icon size={18} strokeWidth={2} className="text-on-color" />
           </span>
@@ -64,7 +67,9 @@ export default function CategoryCard({
               Preflight strips the heading's own styles, so it adds
               structure only. */}
           <h2 className="min-w-0 flex-1 truncate font-display text-title font-bold">
-            {cat.name}
+            <span className="pink:inline-block pink:max-w-full pink:truncate pink:rounded-control pink:bg-card pink:px-2.5 pink:py-1.5 pink:align-top">
+              {cat.name}
+            </span>
           </h2>
           <CategoryActions category={cat} salary={salary} onChange={onChange} onRemove={onRemove} />
         </div>
@@ -78,8 +83,8 @@ export default function CategoryCard({
             on lime 2.9:1). White on the fill clears 4.5:1 for both. */}
         <p
           className={[
-            "mt-4 inline-block rounded-full px-2.5 py-0.5 text-label font-bold uppercase tracking-caps text-on-action",
-            isOverspent ? "bg-spent" : "bg-lime-deep",
+            "mt-4 inline-block rounded-full px-2.5 py-0.5 text-label font-bold uppercase tracking-caps",
+            isOverspent ? "bg-spent text-on-action" : "bg-lime-deep text-on-action pink:bg-sunk pink:text-ink",
           ].join(" ")}
         >
           {isOverspent ? "Over budget" : "Left"}
@@ -88,7 +93,7 @@ export default function CategoryCard({
         {/* Ink on the same frost as the percent chip: the one fill that
             reads on every face. The overspend is red on that frost, 4.41:1
             on the worst face. */}
-        <div aria-hidden="true" className="relative mt-3 h-3 overflow-hidden rounded-full bg-white/55">
+        <div aria-hidden="true" className="relative mt-3 h-3 overflow-hidden rounded-full bg-white/55 pink:bg-sunk">
           {isOverspent && (
             <div
               className="absolute inset-0 origin-right bg-spent transition-transform duration-mid ease-paper"
@@ -96,7 +101,7 @@ export default function CategoryCard({
             />
           )}
           <div
-            className="absolute inset-0 origin-left bg-on-color transition-transform duration-mid ease-paper"
+            className="absolute inset-0 origin-left bg-on-color pink:bg-[var(--action-text)] transition-transform duration-mid ease-paper"
             style={{ transform: `scaleX(${inkShare})` }}
           />
         </div>

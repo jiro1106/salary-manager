@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { Category } from "../types";
 import { iconOf } from "../lib/icons";
+import { inkOf } from "../lib/palette";
 
 interface CategoryMarkProps {
   /** Omitted for a deleted category: an empty sunk tile. */
@@ -25,7 +26,7 @@ export default function CategoryMark({ icon, color, small = false, children }: C
         small ? "h-[22px] w-[22px]" : "h-[28px] w-[28px]",
         Icon ? "bg-cat text-on-color" : "bg-sunk",
       ].join(" ")}
-      style={color ? ({ "--c": color } as CSSProperties) : undefined}
+      style={color ? ({ "--c": inkOf(color) } as CSSProperties) : undefined}
     >
       {Icon && <Icon size={small ? 12 : 14} strokeWidth={2} />}
       {children}

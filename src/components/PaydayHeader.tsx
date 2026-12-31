@@ -6,6 +6,7 @@ import IconButton from "./IconButton";
 import type { Category } from "../types";
 import { pct, peso, share } from "../lib/format";
 import { MAX_PESO_DIGITS, arrowStep, commaEdit, formatWithCommas } from "../lib/numberInput";
+import { inkOf } from "../lib/palette";
 
 interface PaydayHeaderProps {
   salary: number;
@@ -272,7 +273,7 @@ export default function PaydayHeader({
           <li
             key={c.id}
             className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 py-2"
-            style={{ "--c": c.color } as React.CSSProperties}
+            style={{ "--c": inkOf(c.color) } as React.CSSProperties}
           >
             <CategoryMark icon={c.icon} />
             <div className="min-w-0">

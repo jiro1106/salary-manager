@@ -18,7 +18,14 @@
      blue-grey if you neutralise it) and the cards are true white laid on
      top. The site reads white, and the cards separate from the page on
      value alone — no shadow needed. */
-  --page: #f3f3f1;
+  /* Each theme's main colour, shown beside its name in Settings. Declared
+     here only, so every theme can draw all of them. */
+  --swatch-light: #f3f3f1;
+  --swatch-dark: #1a1917;
+  --swatch-pink: #ffc4d6;
+  --swatch-system: linear-gradient(135deg, var(--swatch-light) 50%, var(--swatch-dark) 50%);
+
+  --page: var(--swatch-light);
   --card: #ffffff;
   --sunk: #e9e8e4; /* recessed grounds: number fields, unassigned wedge */
   --sunk-deep: #dfddd7;
@@ -195,7 +202,7 @@
    lime-text 10.0, blue 6.2, field-line 4.5 (unchanged). */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --page: #1a1917;
+  --page: var(--swatch-dark);
   --card: #262522;
   --sunk: #1f1e1b;
   --sunk-deep: #2e2d29;
@@ -225,8 +232,8 @@
    pastel, so its label is berry ink (9.11:1) and its edge is too pale for
    text: --action-text is a separate dusty rose. No fuchsia anywhere.
    --spent is a true red so deleting never looks like the primary button.
-   Category faces are mixed toward white here only; the saved colours are
-   untouched. Measured on --card: ink 13.6, ink-soft 6.3, ink-faint 4.5
+   Each category colour has a pink standing in for it here only; the saved
+   colours are untouched. Berry ink on the darkest of them is 6.6:1. Measured on --card: ink 13.6, ink-soft 6.3, ink-faint 4.5
    (large text only), action-text 6.4, spent 6.5, field-line 3.7. */
 :root[data-theme="pink"] {
   --page: #fceaf1;
@@ -239,7 +246,7 @@
   --ink: #4a2035;
   --ink-soft: #85506a;
   --ink-faint: #9c6880;
-  --action: #ffc4d6;
+  --action: var(--swatch-pink);
   --action-edge: #f5b4cc;
   --action-text: #94465f;
   --on-primary: var(--ink);
@@ -248,10 +255,19 @@
   --spent-edge: #871a23;
   --zest-deep: #b8708a; /* the rule under the salary field and active tab */
   --lime-text: #4f6f24; /* the light theme's green drops to 3.9:1 on blush */
-  --cat-mix: 60%;
+  --on-color: var(--ink);
+  --cat-ff8fa3: #ffb3c7; /* punch: rose */
+  --cat-ffd23f: #ffcdb8; /* zest: peach */
+  --cat-a5e34d: #fbc8dc; /* lime: baby pink */
+  --cat-5fd8d3: #d9a7bf; /* aqua: mauve */
+  --cat-b79bff: #e8c4ea; /* violet: lilac pink */
+  --cat-mix: 60%; /* softens any colour with no pink above */
+  --gingham: repeating-linear-gradient(90deg, #ffffff73 0 12px, transparent 12px 24px),
+    repeating-linear-gradient(0deg, #ffffff73 0 12px, transparent 12px 24px);
   --tile-hover: #ffd5bd;
   --scrim: rgba(74, 32, 53, 0.4);
   --wash-ink: rgba(74, 32, 53, 0.06);
+  --wash-color: rgba(74, 32, 53, 0.1);
 }
 
 @layer base {

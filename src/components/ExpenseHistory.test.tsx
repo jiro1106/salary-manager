@@ -115,7 +115,7 @@ describe("ExpenseHistory", () => {
       <ExpenseHistory filter={null} onFilterChange={() => {}} onEdit={() => {}} categories={[food]} expenses={[earlier, later]} onDelete={() => {}} />,
     );
     const tiles = container.querySelectorAll("li > span[aria-hidden]");
-    expect((tiles[0] as HTMLElement).style.getPropertyValue("--c")).toBe("#ffd23f");
+    expect((tiles[0] as HTMLElement).style.getPropertyValue("--c")).toContain("#ffd23f");
     expect(tiles[0].querySelector("svg")).toBeTruthy();
     expect(tiles[1].className).toContain("bg-sunk");
     expect(tiles[1].querySelector("svg")).toBeNull();

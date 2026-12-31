@@ -142,7 +142,7 @@ export default function NumberField({
         ? // A frost of white over the face, in the face's own ink. It does
           // not follow the theme: the faces stay light in dark mode, and a
           // dark --card chip there was the heaviest mark on the head.
-          "bg-white/55 text-on-color"
+          "bg-white/55 text-on-color pink:bg-sunk"
         : "bg-sunk text-ink";
 
   // Roomier than the chip strictly needs to be: a figure you are meant to

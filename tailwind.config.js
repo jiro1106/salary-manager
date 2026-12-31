@@ -45,9 +45,8 @@ export default {
         "wash-ink": "var(--wash-ink)",
         "tile-hover": "var(--tile-hover)",
         "wash-color": "var(--wash-color)",
-        // --c is set per card from Category.color; see lib/palette.ts.
-        // --cat-mix is how much of it a theme keeps, the rest being white.
-        cat: "color-mix(in srgb, var(--c) var(--cat-mix), white)",
+        // --c is set per card from Category.color; see inkOf in lib/palette.ts.
+        cat: "var(--c)",
       },
       // Text utilities read their own tokens so dark mode can lift the
       // text without moving the fill of the same name (see index.css).
@@ -95,6 +94,10 @@ export default {
         // Two only. `slab` is every surface, `control` is every control.
         slab: "var(--r)",
         control: "var(--r-sm)",
+      },
+      backgroundImage: {
+        // White checks laid over whatever colour the surface already has.
+        gingham: "var(--gingham)",
       },
       boxShadow: {
         action: "var(--sh-action)",
@@ -152,5 +155,7 @@ export default {
     // not a `screens` entry, because an object screen disables the
     // `max-[…]:` variants the 450px layout still uses.
     ({ addVariant }) => addVariant("narrow", "@media not all and (min-width: 700px)"),
+    // For the few places Pink changes a component's shape, not just a token.
+    ({ addVariant }) => addVariant("pink", ':root[data-theme="pink"] &'),
   ],
 };
