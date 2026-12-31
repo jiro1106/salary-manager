@@ -40,7 +40,11 @@ function buildSlices(segments: Category[]): Slice[] {
   for (const seg of segments) {
     if (cursor >= 100) break; // over-allocated: the ring stays closed
     const end = Math.min(cursor + (Number(seg.percent) || 0), 100);
-    if (end > cursor) slices.push({ key: seg.id, from: cursor, to: end, color: seg.color });
+    if (end > cursor) {
+      // Same mix as the `cat` utility, so a wedge matches its card.
+      const color = `color-mix(in srgb, ${seg.color} var(--cat-mix), white)`;
+      slices.push({ key: seg.id, from: cursor, to: end, color });
+    }
     cursor = end;
   }
 

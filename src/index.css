@@ -40,11 +40,18 @@
      and it moved for all five faces at once. A page where some faces carry
      white and some carry ink is not one component in five colours. */
   --on-color: #23211e;
+  /* How much of a category ink a face keeps; the rest is white. */
+  --cat-mix: 100%;
+  /* Ground of a dashed "add" tile on hover. */
+  --tile-hover: transparent;
   /* The label on a chrome button, which is a different surface with a
      different answer: --action below is dark, so its label stays white.
      Splitting this off --on-color is what let the faces go light without
      turning the primary button's word to ink on ink. */
   --on-action: #ffffff;
+  /* The primary button's own label, split off so a theme can pair a pale
+     button with dark text while red and green fills keep white. */
+  --on-primary: var(--on-action);
 
   /* --- chrome accents taken from two category inks ---
      The category inks themselves are data and live only in
@@ -212,6 +219,39 @@
    2.6:1), so a ring drawn on a face keeps the light theme's dark blue. */
 :root[data-theme="dark"] .bg-cat {
   --blue: #1e429f;
+}
+
+/* Pink: blush ground, white cards, berry ink. The action is a
+   pastel, so its label is berry ink (9.11:1) and its edge is too pale for
+   text: --action-text is a separate dusty rose. No fuchsia anywhere.
+   --spent is a true red so deleting never looks like the primary button.
+   Category faces are mixed toward white here only; the saved colours are
+   untouched. Measured on --card: ink 13.6, ink-soft 6.3, ink-faint 4.5
+   (large text only), action-text 6.4, spent 6.5, field-line 3.7. */
+:root[data-theme="pink"] {
+  --page: #fceaf1;
+  --sunk: #ffe3ed;
+  --sunk-deep: #fbd0df;
+  --line: #f8d3e0;
+  --line-soft: #fbe1ea;
+  --line-strong: #f0b9cd;
+  --field-line: #b8708a;
+  --ink: #4a2035;
+  --ink-soft: #85506a;
+  --ink-faint: #9c6880;
+  --action: #ffc4d6;
+  --action-edge: #f5b4cc;
+  --action-text: #94465f;
+  --on-primary: var(--ink);
+  --action-tint: #ffc4d640;
+  --spent: #b4232f;
+  --spent-edge: #871a23;
+  --zest-deep: #b8708a; /* the rule under the salary field and active tab */
+  --lime-text: #4f6f24; /* the light theme's green drops to 3.9:1 on blush */
+  --cat-mix: 60%;
+  --tile-hover: #ffd5bd;
+  --scrim: rgba(74, 32, 53, 0.4);
+  --wash-ink: rgba(74, 32, 53, 0.06);
 }
 
 @layer base {

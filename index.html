@@ -11,7 +11,7 @@
     <script>
       try {
         var t = localStorage.getItem("salary-manager:theme");
-        if (t !== "light" && t !== "dark")
+        if (t !== "light" && t !== "dark" && t !== "pink")
           t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
         document.documentElement.dataset.theme = t;
       } catch (e) {}

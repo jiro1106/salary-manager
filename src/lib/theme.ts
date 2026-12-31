@@ -1,4 +1,4 @@
-export type Theme = "system" | "light" | "dark";
+export type Theme = "system" | "light" | "dark" | "pink";
 
 const KEY = "salary-manager:theme";
 
@@ -7,17 +7,16 @@ const KEY = "salary-manager:theme";
 export function storedTheme(): Theme {
   try {
     const t = localStorage.getItem(KEY);
-    return t === "light" || t === "dark" ? t : "system";
+    return t === "light" || t === "dark" || t === "pink" ? t : "system";
   } catch {
     return "system";
   }
 }
 
 export function applyTheme(theme: Theme = storedTheme()) {
-  const dark =
-    theme === "dark" ||
-    (theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
-  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  const systemTheme = () =>
+    matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  document.documentElement.dataset.theme = theme === "system" ? systemTheme() : theme;
 }
 
 export function setTheme(theme: Theme) {

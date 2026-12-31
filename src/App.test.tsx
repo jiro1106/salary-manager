@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import App from "./App";
+import { applyTheme } from "./lib/theme";
 import type { Category, Expense } from "./types";
 
 const categories: Category[] = [
@@ -409,5 +410,15 @@ describe("settings", () => {
     fireEvent.click(screen.getByRole("radio", { name: "Dark" }));
     expect(document.documentElement.dataset.theme).toBe("dark");
     expect(localStorage.getItem("salary-manager:theme")).toBe("dark");
+  });
+
+  it("switches to pink and restores it on the next visit", async () => {
+    render(<App />);
+    fireEvent.click(await screen.findByRole("button", { name: "Settings" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Pink" }));
+    expect(document.documentElement.dataset.theme).toBe("pink");
+    delete document.documentElement.dataset.theme;
+    applyTheme();
+    expect(document.documentElement.dataset.theme).toBe("pink");
   });
 });

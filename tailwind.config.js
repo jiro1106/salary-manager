@@ -30,6 +30,7 @@ export default {
         "ink-faint": "var(--ink-faint)",
         "on-color": "var(--on-color)",
         "on-action": "var(--on-action)",
+        "on-primary": "var(--on-primary)",
         // The committing action and every warning that names a
         // consequence. Off the category rotation on purpose.
         action: "var(--action)",
@@ -42,9 +43,11 @@ export default {
         blue: "var(--blue)",
         scrim: "var(--scrim)",
         "wash-ink": "var(--wash-ink)",
+        "tile-hover": "var(--tile-hover)",
         "wash-color": "var(--wash-color)",
-        // set per card from Category.color; see lib/palette.ts
-        cat: "var(--c)",
+        // --c is set per card from Category.color; see lib/palette.ts.
+        // --cat-mix is how much of it a theme keeps, the rest being white.
+        cat: "color-mix(in srgb, var(--c) var(--cat-mix), white)",
       },
       // Text utilities read their own tokens so dark mode can lift the
       // text without moving the fill of the same name (see index.css).

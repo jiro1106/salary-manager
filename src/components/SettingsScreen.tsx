@@ -12,6 +12,7 @@ const THEMES: { value: Theme; label: string }[] = [
   { value: "system", label: "System" },
   { value: "light", label: "Light" },
   { value: "dark", label: "Dark" },
+  { value: "pink", label: "Pink" },
 ];
 
 // No groups and no cards while there are only a few: each setting is a row
@@ -52,7 +53,7 @@ export default function SettingsScreen({ onBack, onExport, onRestore, onReset }:
           <div className="min-w-0">
             <p aria-hidden="true" className={NAME}>Theme</p>
             <p className={NOTE}>
-              System follows your device. Category colours stay the same in both.
+              System follows your device. Pink softens the category colours to pastel.
             </p>
           </div>
           <Segmented

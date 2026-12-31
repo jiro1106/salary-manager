@@ -29,8 +29,8 @@ function AddCategoryTile({
         "grid min-h-[120px] place-content-center justify-items-center gap-1 self-stretch p-6",
         "rounded-slab border-2 border-dashed border-line-strong bg-transparent text-ink-soft",
         "font-display text-meta font-extrabold",
-        "transition-[transform,border-color,color] duration-mid ease-paper",
-        "hover:-translate-y-[3px] hover:border-action hover:text-action-edge",
+        "transition-[transform,border-color,background-color,color] duration-mid ease-paper",
+        "hover:-translate-y-[3px] hover:border-action hover:bg-tile-hover hover:text-action-edge",
         full ? "col-span-full" : "",
       ].join(" ")}
     >
