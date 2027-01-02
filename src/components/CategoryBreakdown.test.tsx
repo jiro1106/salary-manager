@@ -49,7 +49,11 @@ describe.each<SplitLayout>(["cards", "table"])("category breakdown in %s", (layo
     openMenu();
     fireEvent.click(screen.getByRole("menuitem", { name: "Show breakdown" }));
     expect(screen.getByRole("dialog", { name: "Needs breakdown" })).toBeTruthy();
-    expect(document.activeElement).toBe(field("Item 1: name"));
+    // On the heading, not a field: a field would bring up the phone keyboard over the dialog.
+    const heading = screen.getByRole("heading", { name: "Needs breakdown" });
+    expect(document.activeElement).toBe(heading);
+    fireEvent.keyDown(heading, { key: "Tab", shiftKey: true });
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Done" }));
 
     type("Item 1: name", "Food");
     type("Food: share of Needs", "40");

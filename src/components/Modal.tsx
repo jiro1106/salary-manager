@@ -62,7 +62,9 @@ export default function Modal({
       if (!focusable.length) return;
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
+      // Focus can also start on something Tab never reaches, such as a heading.
+      const atStart = document.activeElement === first || !focusable.includes(document.activeElement as HTMLElement);
+      if (e.shiftKey && atStart) {
         e.preventDefault();
         last.focus();
       } else if (!e.shiftKey && document.activeElement === last) {

@@ -48,7 +48,8 @@ export default function CategoryBreakdown({
   const [open, setOpen] = useState(shownFromMenu && isBlank);
   // The item just added, so its name field takes focus.
   const [addedId, setAddedId] = useState<string>();
-  const firstNameRef = useRef<HTMLInputElement>(null);
+  // Takes focus on open. A field would bring up the phone keyboard over the dialog.
+  const titleRef = useRef<HTMLHeadingElement>(null);
   const doneRef = useRef<HTMLButtonElement>(null);
   const titleId = useId();
   const statusId = useId();
@@ -97,10 +98,10 @@ export default function CategoryBreakdown({
       </button>
 
       {open && (
-        <Modal role="dialog" labelledBy={titleId} describedBy={statusId} initialFocus={firstNameRef} onClose={close} medium>
+        <Modal role="dialog" labelledBy={titleId} describedBy={statusId} initialFocus={titleRef} onClose={close} medium>
           <div className="flex items-center gap-3">
             <CategoryMark icon={cat.icon} color={cat.color} />
-            <h2 id={titleId} className="min-w-0 font-display text-title font-bold text-ink [overflow-wrap:anywhere]">
+            <h2 ref={titleRef} tabIndex={-1} id={titleId} className="min-w-0 focus-visible:outline-none font-display text-title font-bold text-ink [overflow-wrap:anywhere]">
               {cat.name} breakdown
             </h2>
           </div>
@@ -143,7 +144,6 @@ export default function CategoryBreakdown({
                   className={`group/item ${ROW} items-center gap-y-2 py-2.5`}
                 >
                   <input
-                    ref={i === 0 ? firstNameRef : undefined}
                     type="text"
                     autoComplete="off"
                     autoFocus={sub.id === addedId}
