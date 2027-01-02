@@ -81,7 +81,7 @@ export default function Modal({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-scrim px-page-x py-4"
+      className={`fixed inset-0 z-50 flex items-center justify-center bg-scrim py-4 ${medium ? "px-page-x narrow:px-3" : "px-page-x"}`}
       onClick={onClose}
     >
       <div
@@ -91,7 +91,7 @@ export default function Modal({
         aria-labelledby={labelledBy}
         aria-describedby={describedBy}
         onClick={(e) => e.stopPropagation()}
-        className={`max-h-[calc(100dvh-2rem)] w-full ${wide ? "max-w-content" : medium ? "max-w-[680px]" : "max-w-dialog"} ${medium ? "p-9 narrow:px-5 narrow:py-6" : "px-stack py-6"} overflow-y-auto rounded-slab border border-line bg-card`}
+        className={`max-h-[calc(100dvh-2rem)] w-full ${wide ? "max-w-content" : medium ? "max-w-[680px]" : "max-w-dialog"} ${medium ? "scroll-pb-28 p-9 narrow:px-5 narrow:py-6" : "px-stack py-6"} overflow-y-auto rounded-slab border border-line bg-card`}
       >
         {children}
       </div>

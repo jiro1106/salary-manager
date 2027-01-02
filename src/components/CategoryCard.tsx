@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { CSSProperties } from "react";
 import { Category } from "../types";
 import { showsBreakdown } from "../lib/allocation";
@@ -25,6 +26,7 @@ export default function CategoryCard({
   onRemove,
   onRemoveSub,
 }: CategoryCardProps) {
+  const [shownFromMenu, setShownFromMenu] = useState(false);
   const Icon = iconOf(cat.icon);
   const catAmount = share(salary, cat.percent);
   const hasBreakdown = showsBreakdown(cat);
@@ -71,7 +73,13 @@ export default function CategoryCard({
               {cat.name}
             </span>
           </h2>
-          <CategoryActions category={cat} salary={salary} onChange={onChange} onRemove={onRemove} />
+          <CategoryActions
+            category={cat}
+            salary={salary}
+            onChange={onChange}
+            onRemove={onRemove}
+            onShowBreakdown={() => setShownFromMenu(true)}
+          />
         </div>
 
         {/* One labelled figure, then the meter, then the two inputs to it.
@@ -134,6 +142,7 @@ export default function CategoryCard({
           salary={salary}
           onChange={onChange}
           onRemoveSub={onRemoveSub}
+          shownFromMenu={shownFromMenu}
         />
       )}
     </article>

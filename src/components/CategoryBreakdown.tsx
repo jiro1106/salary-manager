@@ -17,13 +17,15 @@ interface CategoryBreakdownProps {
   onChange: (patch: Partial<Category>) => void;
   /** Separate from `onChange` because it goes through the undo bar. */
   onRemoveSub: (subId: string) => void;
+  /** Shown from the ⋯ menu during this visit, rather than already on show. */
+  shownFromMenu: boolean;
   /** Under a table row, which has no side padding of its own. */
   inTable?: boolean;
 }
 
 // The dialog's columns: name, share, amount, delete. On a phone the name takes
 // a line of its own and the fields sit under it.
-const ROW = "grid grid-cols-[minmax(0,1fr)_92px_116px_24px] gap-x-4 narrow:grid-cols-[auto_auto_1fr] narrow:gap-x-3";
+const ROW = "grid grid-cols-[minmax(0,1fr)_92px_116px_24px] gap-x-4 narrow:grid-cols-[minmax(0,4fr)_minmax(0,5fr)_24px] narrow:gap-x-2.5";
 
 /**
  * One line saying how a category is split into items, each a share of that
@@ -35,12 +37,15 @@ export default function CategoryBreakdown({
   salary,
   onChange,
   onRemoveSub,
+  shownFromMenu,
   inTable = false,
 }: CategoryBreakdownProps) {
   const subs = cat.subs ?? [];
-  // A lone blank item is a breakdown just started from the menu.
-  const isNew = subs.length === 1 && !subs[0].name && !subs[0].percent;
-  const [open, setOpen] = useState(isNew);
+  // Showing a breakdown with nothing in it yet goes straight to the dialog.
+  // A blank item is saved like any other, so on its own it does not mean the
+  // user just asked for one.
+  const isBlank = subs.length === 1 && !subs[0].name && !subs[0].percent;
+  const [open, setOpen] = useState(shownFromMenu && isBlank);
   // The item just added, so its name field takes focus.
   const [addedId, setAddedId] = useState<string>();
   const firstNameRef = useRef<HTMLInputElement>(null);
@@ -105,7 +110,7 @@ export default function CategoryBreakdown({
               : `Type each item's share of ${cat.name}. Amounts need a salary first.`}
           </p>
 
-          <div className="mt-7">
+          <div className="mt-7 narrow:mt-5">
             <div id={statusId} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-meta tabular-nums">
               <span className="text-ink-soft">
                 {catAmount > 0 ? `${peso(share(catAmount, assigned))} of ${peso(catAmount)}` : `${pct(assigned)}% of 100%`}
@@ -148,7 +153,7 @@ export default function CategoryBreakdown({
                     onChange={(event) => update(sub.id, { name: event.target.value })}
                     className={[
                       // Same height and boundary as the number fields beside it.
-                      "w-full min-w-0 narrow:col-span-full text-ellipsis rounded-control bg-sunk px-3.5 py-2 text-meta text-ink shadow-field",
+                      "w-full min-w-0 narrow:col-span-full text-ellipsis rounded-control bg-sunk px-3.5 py-2 text-meta narrow:text-ui text-ink shadow-field",
                       "placeholder:text-ink-soft group-focus-within/item:font-bold",
                     ].join(" ")}
                   />
@@ -158,7 +163,8 @@ export default function CategoryBreakdown({
                     label={`${label}: share of ${cat.name}`}
                     unit="%"
                     tone="sunk"
-                    width="w-[5ch] narrow:w-[4ch]"
+                    width="w-[5ch]"
+                    fillOnPhone
                   />
                   <NumberField
                     value={share(catAmount, sub.percent)}
@@ -166,7 +172,8 @@ export default function CategoryBreakdown({
                     label={`${label}: amount of ${cat.name}`}
                     unit="₱"
                     tone="sunk"
-                    width="w-[8ch] narrow:w-[7ch]"
+                    width="w-[8ch]"
+                    fillOnPhone
                     disabled={catAmount <= 0}
                   />
                   <IconButton
@@ -196,9 +203,11 @@ export default function CategoryBreakdown({
             Add an item
           </button>
 
-          <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
+          {/* Stays in view while the items scroll. The negative margins undo the
+              panel's own padding, so nothing shows beside or under it. */}
+          <div className="sticky -bottom-9 -mx-9 -mb-9 mt-7 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-line bg-card px-9 pb-9 pt-6 narrow:-bottom-6 narrow:-mx-5 narrow:-mb-6 narrow:mt-4 narrow:px-5 narrow:py-4">
             <p className="text-meta text-ink-soft">Changes save as you type.</p>
-            <Button ref={doneRef} small onClick={close}>Done</Button>
+            <Button ref={doneRef} small onClick={close} className="narrow:min-h-hit">Done</Button>
           </div>
         </Modal>
       )}

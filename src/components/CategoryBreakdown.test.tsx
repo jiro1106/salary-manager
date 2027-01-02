@@ -82,6 +82,21 @@ describe.each<SplitLayout>(["cards", "table"])("category breakdown in %s", (layo
     expect(document.activeElement).toBe(toggle());
   });
 
+  it("does not open by itself on a visit to the tab when its one item was left blank", () => {
+    openSplit(layout, [{ id: "blank", name: "", percent: 0 }]);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    openMenu();
+    fireEvent.click(screen.getByRole("menuitem", { name: "Hide breakdown" }));
+    openMenu();
+    fireEvent.click(screen.getByRole("menuitem", { name: "Show breakdown" }));
+    fireEvent.click(screen.getByRole("button", { name: "Done" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Salary" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Split" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    fireEvent.click(toggle());
+    expect(screen.getByRole("dialog", { name: "Needs breakdown" })).toBeTruthy();
+  });
+
   it("hides from the menu and keeps the items for when it is shown again", async () => {
     openSplit(layout, [{ id: "gym", name: "Gym", percent: 10 }]);
     openMenu();

@@ -13,12 +13,14 @@ interface CategoryActionsProps {
   salary: number;
   onChange: (patch: Partial<Category>) => void;
   onRemove: () => void;
+  /** The menu is about to show the breakdown. */
+  onShowBreakdown: () => void;
   /** Sitting on the category's own colour (default), or on card. */
   tone?: "card" | "colour";
 }
 
 /** A category's lock, its ⋯ menu, and the rename and delete dialogs that opens. */
-export default function CategoryActions({ category: cat, salary, onChange, onRemove, tone = "colour" }: CategoryActionsProps) {
+export default function CategoryActions({ category: cat, salary, onChange, onRemove, onShowBreakdown, tone = "colour" }: CategoryActionsProps) {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const locked = cat.fixed != null;
@@ -54,12 +56,13 @@ export default function CategoryActions({ category: cat, salary, onChange, onRem
         onDelete={() => setConfirmOpen(true)}
         breakdownShown={breakdownShown}
         // Hiding keeps the items. Showing starts a first one if there are none.
-        onToggleBreakdown={() =>
+        onToggleBreakdown={() => {
+          if (!breakdownShown) onShowBreakdown();
           onChange({
             subsHidden: breakdownShown,
             ...(!cat.subs?.length && { subs: [{ id: uid(), name: "", percent: 0 }] }),
-          })
-        }
+          });
+        }}
         tone={tone}
       />
 

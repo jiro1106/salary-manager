@@ -10,6 +10,11 @@ interface NumberFieldProps {
   /** Sunk grounds sit on card; colour is the light chip on a category head. */
   tone?: "card" | "sunk" | "colour";
   width?: string;
+  /**
+   * On a phone, fill the column and set the figure at 16px. iOS Safari zooms
+   * the page in when a field with smaller text takes focus.
+   */
+  fillOnPhone?: boolean;
   disabled?: boolean;
 }
 
@@ -69,6 +74,7 @@ export default function NumberField({
   unit,
   tone = "card",
   width = "w-[3ch]",
+  fillOnPhone = false,
   disabled = false,
 }: NumberFieldProps) {
   // In-progress typing that no number can hold: "", "5.", "0.". Dropped on
@@ -174,6 +180,7 @@ export default function NumberField({
           "group-focus-within:outline-blue group-focus-within:outline-offset-[3px]",
           ground,
           metrics,
+          fillOnPhone ? "narrow:w-full narrow:px-3 narrow:text-ui" : "",
         ].join(" ")}
       >
         {unit === "₱" && (
@@ -196,6 +203,7 @@ export default function NumberField({
             "bg-transparent border-0 p-0 text-right",
             "outline-none focus:outline-none disabled:cursor-not-allowed",
             width,
+            fillOnPhone ? "narrow:min-w-0 narrow:flex-1" : "",
           ].join(" ")}
         />
         {unit === "%" && (

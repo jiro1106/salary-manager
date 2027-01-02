@@ -1,4 +1,4 @@
-import { Fragment } from "react";
+import { Fragment, useState } from "react";
 import { Plus } from "lucide-react";
 import { showsBreakdown } from "../lib/allocation";
 import { peso, pct, share } from "../lib/format";
@@ -30,6 +30,8 @@ function Balance({ left, suffix = "", className }: { left: number; suffix?: stri
 /** The split as rows, for comparing categories. Same props as the cards. */
 export default function CategoryTable(props: CategoryListProps) {
   const { categories, salary, spent, onChangeCategory, onRemoveCategory, onRemoveSub, onAddCategory } = props;
+  // The category whose breakdown was last shown from its menu.
+  const [shownFromMenuId, setShownFromMenuId] = useState<string>();
 
   // No rows, no table: the cards' own empty state already says it.
   if (categories.length === 0) return <CategoryList {...props} />;
@@ -107,6 +109,7 @@ export default function CategoryTable(props: CategoryListProps) {
                         salary={salary}
                         onChange={(patch) => onChangeCategory(cat.id, patch)}
                         onRemove={() => onRemoveCategory(cat.id)}
+                        onShowBreakdown={() => setShownFromMenuId(cat.id)}
                         tone="card"
                       />
                     </div>
@@ -122,6 +125,7 @@ export default function CategoryTable(props: CategoryListProps) {
                         salary={salary}
                         onChange={(patch) => onChangeCategory(cat.id, patch)}
                         onRemoveSub={(subId) => onRemoveSub(cat.id, subId)}
+                        shownFromMenu={shownFromMenuId === cat.id}
                         inTable
                       />
                     </td>
